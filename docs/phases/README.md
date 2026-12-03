@@ -69,7 +69,7 @@ Default sequence: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10. Follow the ac
 
 Complete one coherent step at a time. Update PROJECT_STATE with actual files, exact versions, contract/migration changes, commands/results, skipped checks and reasons, limitations and next inputs. Update API docs and OpenAPI together. Failed relevant checks block dependent work. Keep runnable milestones after scaffold. Feature checks happen throughout; phase 9 consolidates them. No blanket coverage target or unnecessary wrapper/markup tests.
 
-Use pnpm exclusively, exact compatible dependencies, pinned packageManager and one shared pnpm-lock.yaml. Frontend/backend run on host; PostgreSQL and genuinely required supporting services use Compose. Exact scripts and commands are documented after they exist; this plan does not invent runnable setup commands. No calendar estimates are asserted without capacity/deadline information.
+Use pnpm exclusively, exact compatible dependencies, pinned packageManager and a separate pnpm-lock.yaml for each application. Frontend/backend run on host; PostgreSQL and genuinely required supporting services use Compose. Exact scripts and commands are documented after they exist; this plan does not invent runnable setup commands. No calendar estimates are asserted without capacity/deadline information.
 
 ## Deferred extension backlog
 

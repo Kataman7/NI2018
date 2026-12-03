@@ -49,3 +49,8 @@ Implemented scoped supplies, transactional consumption, low-stock notifications,
 ## Phases 9 and 10
 
 The verification workflow reproduces frozen pnpm installation, Compose validation, fresh migration, build, lint, type check, integration tests and generated contract checks. Caddy local HTTPS smoke passed before and after restart. PostgreSQL restore verified six migrations and a synthetic user. The guide, source task crosswalk, operations rules and final report link to observed evidence. Public staging, hosted CI, Linux service installation and production rollout are unverified. See [verification](VERIFICATION.md) and [handoff](FINAL_REPORT.md).
+
+
+## Standalone frontend and backend packages
+
+The earlier root workspace was replaced at the user's request. Both packages pin pnpm 11.25.0 and own their manifest, lockfile, lint config and dependency folder. Fresh package resolution preserved the direct application versions. CI installs both lockfiles with frozen mode and generates API types from the shared OpenAPI file. Frozen installs, lint, type checks, both builds, contract regeneration, Compose validation and all 18 backend tests passed with no root node_modules. The machine's pnpm launcher was already broken, so verification invoked the bundled pnpm CLI.

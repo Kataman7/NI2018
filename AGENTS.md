@@ -17,7 +17,7 @@ The user authorized implementation of **phases 1 through 10** on 2026-12-03, and
 - The supplied subject is NI2018.pdf, not NI2016.pdf. Never silently rename it or claim the 2016 subject was reviewed. See requirements for the historical filename mismatch; the current request explicitly confirms NI2018.
 - The idea document is Nuit de L'Info.pdf. Adopt its software-only Explorer Assist concept, subject to the documented decisions and user constraints.
 - Use Docker Compose for PostgreSQL and any genuinely needed supporting service. Run frontend and backend directly with pnpm. Do not create frontend/backend Compose services or Dockerfiles under the current plan.
-- Use pnpm exclusively for application package management and scripts. Pin its version in packageManager and commit pnpm-lock.yaml. Do not introduce npm/yarn lockfiles. Prefer one root pnpm workspace and shared lockfile for frontend and backend when scaffolding is authorized.
+- Use pnpm exclusively. Keep frontend and backend as standalone packages with their own package.json, exact packageManager pin, pnpm-lock.yaml and local node_modules. Run package commands inside the package or with pnpm --dir. Keep package manifests, lockfiles, dependency installs and pnpm configuration out of the repository root.
 - Do not spawn agents merely because the PDF discusses multiple AI sessions. The user must explicitly request delegation, or an applicable governing instruction must require it.
 
 ## Required skills and plugin workflow

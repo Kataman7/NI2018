@@ -42,7 +42,7 @@ The initial documentation already covered B1-B14, F1-F14, adapted D1-D4 and X1-X
 
 ## Intentional differences and unresolved work
 
-- User authority overrides npm/package-lock and application Dockerfiles in the idea: use pnpm, exact compatible pins, one workspace lockfile, host-run frontend/backend and Compose PostgreSQL.
+- User authority overrides npm/package-lock and application Dockerfiles in the idea: use pnpm, exact compatible pins, separate frontend and backend lockfiles, host-run frontend/backend and Compose PostgreSQL.
 - The idea's ten phases are illustrative (pp. 29-30); its dependency graph takes precedence (pp. 70-71). The new ten-phase plan groups existing Steps 0-21 by executable dependencies. It moves visual preparation and notification foundations earlier and dashboard completion later. It does not copy the source order blindly.
 - Internal alert escalation is part of the baseline after a versioned policy is decided; a production external escalation channel remains unconfigured and must be recorded as a release limitation until implemented and provider-confirmed. Baseline SOS persistence is not blocked by unavailable GPS/risk or an external channel.
 - Providers, exact versions, UI language, risk/readiness rules, recurrence semantics, retention and hosting remain decisions at named phase gates. None prevents writing this plan; each blocks the implementation that depends on it.

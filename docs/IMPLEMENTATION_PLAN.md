@@ -8,7 +8,7 @@ See [phases/README.md](phases/README.md) and folders 1-10 for inputs, ordered wo
 
 ## Execution method
 
-For each step: read its inputs, name the smallest verifiable result, implement the coherent slice, run relevant checks, fix failures, update contracts and PROJECT_STATE, then continue. Use pnpm with one workspace lockfile. Do not add unnecessary unit tests; choose focused behavior/regression checks proportionate to risk, and avoid duplicate coverage. Do not advance dependent work with known failing verification. No fixed hours are promised.
+For each step: read its inputs, name the smallest verifiable result, implement the coherent slice, run relevant checks, fix failures, update contracts and PROJECT_STATE, then continue. Use pnpm with a separate lockfile for each application. Do not add unnecessary unit tests; choose focused behavior/regression checks proportionate to risk, and avoid duplicate coverage. Do not advance dependent work with known failing verification. No fixed hours are promised.
 
 | Step | Prerequisites and source mapping | Coding work and planned files | Exit check |
 | --- | --- | --- | --- |

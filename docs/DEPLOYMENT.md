@@ -4,7 +4,7 @@ The verified local setup runs Vite and Nest on the host with PostgreSQL in Compo
 
 ## Linux host preparation
 
-Use a dedicated explorer-assist service account and releases under /srv/explorer-assist. Install the pinned Node and pnpm runtimes and stage the lockfile, generated Prisma client, backend build and static frontend build. Keep /etc/explorer-assist/backend.env readable only by the service operator and set HTTPS FRONTEND_URL exactly. Run the loopback-only Compose database from a protected directory with its own environment file. Install reviewed migrations before switching the application symlink.
+Use a dedicated explorer-assist service account and releases under /srv/explorer-assist. Install the pinned Node and pnpm runtimes and stage each package lockfile, generated Prisma client, backend build and static frontend build. Keep /etc/explorer-assist/backend.env readable only by the service operator and set HTTPS FRONTEND_URL exactly. Run the loopback-only Compose database from a protected directory with its own environment file. Install reviewed migrations before switching the application symlink.
 
 Use the [systemd unit example](../ops/explorer-assist.service.example) with the installed Node path, and the [Caddyfile example](../ops/Caddyfile.example) with EXPLORER_HOST supplied to the Caddy service. Configure DNS, inbound HTTPS, journald retention and readiness monitoring for the actual site. Caddy serves frontend deep links, proxies API and Socket.IO, and hides Swagger externally. Test login, session renewal, a protected API, socket reconnect and staged SOS before release. Staging and production use separate credentials and databases.
 

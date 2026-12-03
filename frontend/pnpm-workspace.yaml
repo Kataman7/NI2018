@@ -1,13 +1,10 @@
-packages:
-  - backend
-  - frontend
+packages: []
+saveExact: true
+strictPeerDependencies: true
 allowBuilds:
-  '@prisma/engines': true
   '@scarf/scarf': false
-  argon2: true
-  esbuild: true
-  prisma: true
   '@tailwindcss/oxide': true
+  esbuild: true
 minimumReleaseAgeExclude:
   - axios@1.22.0
   - lucide-react@1.87.0

@@ -1,6 +1,6 @@
 # Verified foundation dependencies
 
-Verified 2026-12-03 using official documentation and package-publisher registry engine/peer metadata before installation. Exact resolved application versions are in manifests and shared pnpm-lock.yaml; generated shadcn dependencies are pinned after CLI installation.
+Verified 2026-12-03 using official documentation and package-publisher registry engine/peer metadata before installation. Exact resolved application versions are in manifests and each package's pnpm-lock.yaml; generated shadcn dependencies are pinned after CLI installation.
 
 | Choice | Compatibility evidence |
 | --- | --- |

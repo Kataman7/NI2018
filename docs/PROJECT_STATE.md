@@ -20,3 +20,6 @@ No diagnosis, physical sensors, safe routing, consciousness detection, external 
 
 ### Step 8 backend completed
 Location ingestion/current/history and owned destination CRUD implemented; 9 isolated tests passed including scope, future/invalid coordinates and destination ownership. Build/lint passed. OpenAPI and generated client updated. Map/frontend work follows the inspected phase 4–5 concept.
+
+### Steps 9–10 backend
+Added persistent weather refresh status, cached forecasts, manual hazards, health and activity histories. Eleven tests passed including provider timeout/rate limit, concurrent refresh, history, validation and scope. The weather migration initially hit a duplicate constraint name. Completed the remaining constraints and reconciled Prisma history without resetting the development database. Fresh test databases migrated successfully.

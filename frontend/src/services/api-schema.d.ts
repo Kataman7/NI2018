@@ -357,6 +357,118 @@ export interface paths {
         patch: operations["LocationController_update"];
         trace?: never;
     };
+    "/api/v1/weather/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WeatherController_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weather/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WeatherController_forecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weather/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WeatherController_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ObservationsController_healthHistory"];
+        put?: never;
+        post: operations["ObservationsController_health"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ObservationsController_activityHistory"];
+        put?: never;
+        post: operations["ObservationsController_activity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/environmental/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ObservationsController_eventHistory"];
+        put?: never;
+        post: operations["ObservationsController_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/environmental/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ObservationsController_resolve"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -504,6 +616,140 @@ export interface components {
             order?: number;
             /** @enum {string} */
             source?: "MANUAL" | "SIMULATED";
+        };
+        WeatherObservationView: {
+            id: string;
+            temperature: number | null;
+            humidity: number | null;
+            windSpeed: number | null;
+            precipitation: number | null;
+            latitude: number | null;
+            longitude: number | null;
+            provider: string;
+            source: string;
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: date-time */
+            receivedAt: string;
+            units: {
+                [key: string]: string;
+            };
+        };
+        ForecastView: {
+            id: string;
+            /**
+             * Format: date-time
+             * @description Retrieval time; provider model issue time is unavailable.
+             */
+            issuedAt: string;
+            /** Format: date-time */
+            validAt: string;
+            source: string;
+            provider: string;
+            values: {
+                [key: string]: number | null;
+            };
+            units: {
+                [key: string]: string;
+            };
+        };
+        WeatherView: {
+            current: components["schemas"]["WeatherObservationView"] | null;
+            forecast: components["schemas"]["ForecastView"][];
+            freshness: string;
+            /** @description NEVER, FETCHING, SUCCESS, TIMEOUT, RATE_LIMITED, FAILED or NO_LOCATION */
+            status: string;
+            /** Format: date-time */
+            attemptedAt: string | null;
+            /** Format: date-time */
+            nextAttemptAt: string | null;
+        };
+        HealthDto: {
+            /** Format: date-time */
+            recordedAt: string;
+            /** @enum {string} */
+            source: "MANUAL" | "SIMULATED";
+            /** @description beats/min */
+            heartRate?: number;
+            /** @description degrees Celsius */
+            bodyTemperature?: number;
+            /** @description 0 rested, 10 maximum reported fatigue */
+            fatigueLevel?: number;
+            /** @description 0 very poorly hydrated, 10 well hydrated; subjective report */
+            hydrationLevel?: number;
+        };
+        HealthView: {
+            id: string;
+            explorerId: string;
+            heartRate: number | null;
+            bodyTemperature: number | null;
+            fatigueLevel: number | null;
+            hydrationLevel: number | null;
+            units: {
+                [key: string]: string;
+            };
+            source: string;
+            /** Format: date-time */
+            recordedAt: string;
+            /** Format: date-time */
+            receivedAt: string;
+        };
+        HealthPage: {
+            items: components["schemas"]["HealthView"][];
+            nextCursor: string | null;
+        };
+        ActivityDto: {
+            /** Format: date-time */
+            recordedAt: string;
+            /** @enum {string} */
+            source: "MANUAL" | "SIMULATED";
+            /** @enum {string} */
+            activityType: "CHECK_IN" | "WALKING" | "RESTING" | "WORKING";
+        };
+        ActivityView: {
+            /** Format: date-time */
+            recordedAt: string;
+            /** @enum {string} */
+            source: "MANUAL" | "SIMULATED";
+            id: string;
+            explorerId: string;
+            activityType: string;
+            /** Format: date-time */
+            receivedAt: string;
+        };
+        ActivityPage: {
+            items: components["schemas"]["ActivityView"][];
+            nextCursor: string | null;
+        };
+        EventDto: {
+            /** @enum {string} */
+            type: "EXTREME_HEAT" | "STORM" | "HIGH_WIND" | "LOW_HUMIDITY" | "WILDLIFE" | "SNAKE" | "OTHER";
+            /** @enum {string} */
+            severity: "INFO" | "WARNING" | "DANGER" | "CRITICAL";
+            description: string;
+            /** Format: date-time */
+            observedAt: string;
+            /** @enum {string} */
+            source: "MANUAL" | "SIMULATED";
+        };
+        EventView: {
+            id: string;
+            explorerId: string;
+            type: string;
+            severity: string;
+            description: string;
+            source: string;
+            status: string;
+            /** Format: date-time */
+            observedAt: string;
+        };
+        EventPage: {
+            items: components["schemas"]["EventView"][];
+            nextCursor: string | null;
+        };
+        EventStatusDto: {
+            /** @enum {string} */
+            status: "RESOLVED";
         };
     };
     responses: never;
@@ -1108,6 +1354,250 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["DestinationView"];
+                    };
+                };
+            };
+        };
+    };
+    WeatherController_current: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WeatherView"];
+                    };
+                };
+            };
+        };
+    };
+    WeatherController_forecast: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WeatherView"];
+                    };
+                };
+            };
+        };
+    };
+    WeatherController_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WeatherView"];
+                    };
+                };
+            };
+        };
+    };
+    ObservationsController_healthHistory: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HealthPage"];
+                    };
+                };
+            };
+        };
+    };
+    ObservationsController_health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HealthView"];
+                    };
+                };
+            };
+        };
+    };
+    ObservationsController_activityHistory: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ActivityPage"];
+                    };
+                };
+            };
+        };
+    };
+    ObservationsController_activity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ActivityView"];
+                    };
+                };
+            };
+        };
+    };
+    ObservationsController_eventHistory: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventPage"];
+                    };
+                };
+            };
+        };
+    };
+    ObservationsController_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventView"];
+                    };
+                };
+            };
+        };
+    };
+    ObservationsController_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventView"];
                     };
                 };
             };

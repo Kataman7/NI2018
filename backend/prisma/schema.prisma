@@ -137,6 +137,7 @@ model ExplorerProfile {
   resources        Resource[]
   robots           Robot[]
   destinations     Destination[]
+  weatherFetch     WeatherFetchState?
 }
 
 model RefreshSession {
@@ -198,8 +199,18 @@ model WeatherObservation {
   observedAt    DateTime
   receivedAt    DateTime        @default(now())
   source        DataSource
+  latitude      Float?
+  longitude     Float?
 
   @@index([explorerId, observedAt])
+}
+
+model WeatherFetchState {
+  explorerId String @id @db.Uuid
+  explorer ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  attemptedAt DateTime
+  status String
+  nextAttemptAt DateTime
 }
 
 model WeatherForecast {

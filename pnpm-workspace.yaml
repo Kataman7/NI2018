@@ -1,0 +1,15 @@
+packages:
+  - backend
+  - frontend
+allowBuilds:
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  argon2: true
+  esbuild: true
+  prisma: true
+  '@tailwindcss/oxide': true
+minimumReleaseAgeExclude:
+  - axios@1.22.0
+  - lucide-react@1.87.0
+  - '@shadcn/registry@0.3.0'
+  - shadcn@4.24.0

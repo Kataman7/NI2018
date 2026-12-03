@@ -1,8 +1,8 @@
 # Explorer Assist documentation
 
-Status: documentation reviewed against both PDFs; implementation not started. Updated 2026-12-03.
+Status: phases 1–3 implemented; phases 4–5 authorized and in progress. Updated 2026-12-03.
 
-This folder turns the provided subject and Explorer Assist idea into a coding plan. Everything describing applications, infrastructure, APIs, and tests is **planned**, not existing behavior.
+This folder turns the provided subject and Explorer Assist idea into a coding plan. See PROJECT_STATE for verified implementation; phases 6–10 remain planned.
 
 | Document | Purpose |
 | --- | --- |
@@ -21,4 +21,4 @@ This folder turns the provided subject and Explorer Assist idea into a coding pl
 | [TESTING.md](TESTING.md) | Functional, integration, security, browser acceptance |
 | [PROJECT_STATE.md](PROJECT_STATE.md) | Honest progress and future handoff record |
 
-Start future coding with Phase 1 / Step 0 after the user authorizes it. The phase folders expand the existing step table; they do not represent completed implementation. Root AGENTS.md governs all work. Docker Compose YAML, source code, package manifests, migrations, workflows, and generated design assets are intentionally future deliverables.
+Root AGENTS.md governs implementation. See PROJECT_STATE for the current step and actual validation.

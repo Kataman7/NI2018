@@ -1,6 +1,6 @@
 # Phase 2: Persistent database and backend foundation
 
-Status: **NOT STARTED**. Future Steps 2-4; adapted D1, B1-B2. Idea pp. 30-32, 54-55. [Phase index](../README.md).
+Status: **IMPLEMENTED; final handoff checks tracked in PROJECT_STATE**. Steps 2-4; adapted D1, B1-B2. Idea pp. 30-32, 54-55. [Phase index](../README.md).
 
 ## Entry gate and inputs
 

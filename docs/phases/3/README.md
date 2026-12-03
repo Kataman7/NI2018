@@ -1,6 +1,6 @@
 # Phase 3: Identity, notifications and authenticated UI
 
-Status: **NOT STARTED**. Future Steps 5-7; B3-B4, F1-F3, early event/notification prerequisite from B5-B9/B13 and F12. Idea pp. 32-35, 42-45, 52. [Phase index](../README.md).
+Status: **IMPLEMENTED; final handoff checks tracked in PROJECT_STATE**. Steps 5-7; B3-B4, F1-F3, early event/notification prerequisite from B5-B9/B13 and F12. Idea pp. 32-35, 42-45, 52. [Phase index](../README.md).
 
 ## Entry gate and inputs
 

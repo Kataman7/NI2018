@@ -307,10 +307,13 @@ model Emergency {
   acknowledgedAt DateTime?
   resolvedAt     DateTime?
   cancelledAt    DateTime?
+  escalationAttempts Int @default(0)
+  nextEscalationAt DateTime?
   transitions    EmergencyTransition[]
 
   @@unique([explorerId, idempotencyKey])
   @@index([status, triggeredAt])
+  @@index([status, nextEscalationAt])
 }
 
 model EmergencyTransition {

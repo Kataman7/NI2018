@@ -66,7 +66,54 @@ test('isolated field and emergency workflows',async t=>{
    }
    assert.equal((await api.post('/api/v1/weather/refresh').set('Authorization',token(b)).send({})).body.data.status,'NO_LOCATION');
   });
-  // Additional phase checks are kept in this isolated database.
+  await t.test('risk snapshot follows writes, inputs age, and bands are stable',async()=>{
+   const {evaluateRisk,category,RISK_CONFIG}=await import('../dist/field/risk-engine.js');
+   assert.deepEqual([0,24,25,49,50,74,75,100].map(category),['LOW','LOW','MODERATE','MODERATE','HIGH','HIGH','CRITICAL','CRITICAL']);
+   const at=new Date('2026-01-01T12:00:00Z');
+   const sample={weather:{id:'w',source:'EXTERNAL',temperature:60,humidity:50,windSpeed:100,observedAt:at},health:{id:'h',source:'MANUAL',fatigueLevel:5,hydrationLevel:5,recordedAt:at},activity:{id:'a',source:'MANUAL',recordedAt:at},hazards:[]};
+   const first=evaluateRisk(sample,at);
+   assert.equal(first.overallScore,53);
+   assert.deepEqual(first,evaluateRisk(sample,at));
+   assert.equal(evaluateRisk(sample,new Date(at.getTime()+3600001)).dataQuality.weather,'STALE');
+   assert.equal(evaluateRisk(sample,new Date(at.getTime()-1)).overallScore,null);
+   assert.equal(evaluateRisk({...sample,health:null},at).overallScore,null);
+   assert.equal(evaluateRisk(sample,at,{...RISK_CONFIG,version:'test-v2'}).configVersion,'test-v2');
+   const report=await api.get('/api/v1/dashboard/overview').set('Authorization',token(a));assert.equal(report.status,200);assert.equal(report.body.data.risk.configVersion,'demo-v1');assert.ok(report.body.data.risk.overallScore>=0);
+   assert.equal((await api.get('/api/v1/risk/current').set('Authorization',token(b))).body.data.overallScore,null);
+   const results=await Promise.all([2,8].map(fatigueLevel=>api.post('/api/v1/health/records').set('Authorization',token(a)).send({recordedAt:now(),source:'MANUAL',fatigueLevel,hydrationLevel:7})));
+   assert.ok(results.every(r=>r.status===201));
+   const latest=await db.healthRecord.findFirst({where:{explorerId:aId},orderBy:[{recordedAt:'desc'},{id:'desc'}]});
+   const risk=(await api.get('/api/v1/risk/current').set('Authorization',token(a))).body.data;
+   assert.equal(risk.inputReferences.healthId,latest?.id);
+  });
+  await t.test('SOS persistence, retries, scoped transitions and scheduled escalation',async()=>{
+   const payload={key:randomUUID(),message:'SIMULATED no GPS'};
+   const submit=(u:typeof a,body:typeof payload)=>api.post('/api/v1/emergencies').set('Authorization',token(u)).send(body);
+   const [first,retry]=await Promise.all([submit(b,payload),submit(b,payload)]);
+   assert.equal(first.status,201);assert.equal(retry.body.data.id,first.body.data.id);
+   assert.equal(first.body.data.context.position,null);
+   assert.equal((await submit(b,{...payload,message:'different'})).status,409);
+   assert.equal((await api.get('/api/v1/emergencies/by-key/'+payload.key).set('Authorization',token(b))).body.data.id,first.body.data.id);
+   assert.equal((await api.get('/api/v1/emergencies/by-key/'+payload.key).set('Authorization',token(a))).status,404);
+   const id=first.body.data.id;
+   const change=(u:typeof a,action:string)=>api.patch('/api/v1/emergencies/'+id+'/'+action).set('Authorization',token(u)).send(action==='acknowledge'?{}:{reason:'SIMULATED test'});
+   assert.equal((await change(b,'acknowledge')).status,403);
+   assert.equal((await change(operator,'acknowledge')).status,404);
+   assert.equal((await change(root,'resolve')).status,409);
+   const {EmergencyService}=await import('../dist/emergency/emergency.service.js');
+   const incidents=app!.get(EmergencyService);
+   const due=new Date(Date.now()+121000);
+   await Promise.all([incidents.escalate(due),incidents.escalate(due)]);
+   assert.equal(await db.notification.count({where:{entityId:id,type:'emergency.escalated'}}),1);
+   assert.equal((await db.emergency.findUniqueOrThrow({where:{id}})).escalationAttempts,1);
+   await db.explorerAssignment.create({data:{operatorId:operator.user.id,explorerId:b.user.explorerId}});
+   assert.equal((await change(operator,'acknowledge')).body.data.status,'ACKNOWLEDGED');
+   assert.equal((await change(b,'cancel')).status,409);
+   assert.equal((await change(operator,'resolve')).body.data.status,'RESOLVED');
+   await incidents.escalate(new Date(Date.now()+900000));
+   assert.equal(await db.emergencyTransition.count({where:{emergencyId:id}}),3);
+   assert.equal(await db.notification.count({where:{entityId:id,type:'emergency.escalated'}}),1);
+  });
  }finally{
   if(app)await app.close();
   await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`);await admin.end();process.env.DATABASE_URL=original;

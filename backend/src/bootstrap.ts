@@ -24,7 +24,7 @@ export async function createApp() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true, forbidUnknownValues: true }));
   app.useGlobalFilters(new SafeExceptionFilter());
   app.useGlobalInterceptors(new EnvelopeInterceptor());
-  const document = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('Explorer Assist').setVersion('0.1.0').setDescription('Phases 1-3 foundation. Success responses are wrapped in {data}; errors contain error and requestId. Feature routes outside identity/profiles/assignments/notifications are not implemented.').addBearerAuth().build());
+  const document = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('Explorer Assist').setVersion('0.1.0').setDescription('Success uses {data}. Errors include error and requestId.').addBearerAuth().build());
   // The envelope is part of the actual contract, not only descriptive prose.
   for (const path of Object.values(document.paths)) for (const operation of Object.values(path ?? {})) {
     if (!operation || typeof operation !== 'object' || !('responses' in operation)) continue;

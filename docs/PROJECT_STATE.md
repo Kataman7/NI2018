@@ -26,3 +26,6 @@ Added persistent weather refresh status, cached forecasts, manual hazards, healt
 
 ### Steps 11–12 backend
 Versioned risk evaluation runs on field writes, on explicit recalculation and on a minute ageing schedule. The scoped cockpit endpoint returns dated backend snapshots and missing states. OpenAPI and generated frontend types updated.
+
+### Step 13 backend
+SOS submission, reconciliation, scoped lifecycle and internal escalation implemented. Development migration applied. The 13-test suite passed, including concurrent retries, missing context, payload conflict, scoped acknowledgment and resolution, terminal conflicts, audit history and escalation stop. OpenAPI and generated browser types updated.

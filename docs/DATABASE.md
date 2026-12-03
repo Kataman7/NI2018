@@ -1,6 +1,6 @@
 # Planned database model
 
-No schema or migration exists yet. Use PostgreSQL with Prisma, UUID primary keys, foreign keys, explicit timestamps, and indexes matching ownership/time queries. Dates cross the API as UTC instants; scheduling additionally records its intended timezone.
+The phase 2 schema and initial migration now exist under backend/prisma; feature APIs beyond phase 3 remain planned. Use PostgreSQL with Prisma, UUID primary keys, foreign keys, explicit timestamps, and indexes matching ownership/time queries. Dates cross the API as UTC instants; scheduling additionally records its intended timezone.
 
 | Entity from idea | Relationships and key requirements |
 | --- | --- |

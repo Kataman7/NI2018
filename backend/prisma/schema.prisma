@@ -1,0 +1,502 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  EXPLORER
+  COMMAND_CENTER
+  ADMIN
+}
+
+enum DataSource {
+  MANUAL
+  EXTERNAL
+  SIMULATED
+  DERIVED
+}
+
+enum RiskLevel {
+  LOW
+  MODERATE
+  HIGH
+  CRITICAL
+}
+
+enum Severity {
+  INFO
+  WARNING
+  DANGER
+  CRITICAL
+}
+
+enum EmergencyStatus {
+  ACTIVE
+  ACKNOWLEDGED
+  RESOLVED
+  CANCELLED
+}
+
+enum EmergencyType {
+  SOS
+  HEALTH
+  ENVIRONMENTAL
+  INACTIVITY
+  MANUAL
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskCategory {
+  MEDICAL
+  TECHNICAL
+  MAINTENANCE
+  SAFETY
+  GENERAL
+}
+
+enum EquipmentStatus {
+  OPERATIONAL
+  WARNING
+  DAMAGED
+  MISSING
+  UNKNOWN
+}
+
+enum EnvironmentalEventType {
+  EXTREME_HEAT
+  STORM
+  HIGH_WIND
+  LOW_HUMIDITY
+  WILDLIFE
+  SNAKE
+  OTHER
+}
+
+enum Recurrence {
+  NONE
+  DAILY
+  WEEKLY
+}
+
+enum DeliveryStatus {
+  PENDING
+  EMITTED
+  EXHAUSTED
+}
+
+model User {
+  id            String                @id @default(uuid()) @db.Uuid
+  email         String                @unique
+  passwordHash  String
+  firstName     String
+  lastName      String
+  role          UserRole              @default(EXPLORER)
+  isActive      Boolean               @default(true)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  profile       ExplorerProfile?
+  sessions      RefreshSession[]
+  assignments   ExplorerAssignment[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+  transitions   EmergencyTransition[]
+}
+
+model ExplorerProfile {
+  id               String               @id @default(uuid()) @db.Uuid
+  userId           String               @unique @db.Uuid
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  expeditionName   String?
+  emergencyContact String?
+  medicalNotes     String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  assignments      ExplorerAssignment[]
+  locations        Location[]
+  weather          WeatherObservation[]
+  forecasts        WeatherForecast[]
+  health           HealthRecord[]
+  activities       ExplorerActivity[]
+  risks            RiskAssessment[]
+  events           EnvironmentalEvent[]
+  emergencies      Emergency[]
+  tasks            Task[]
+  equipment        Equipment[]
+  checklists       Checklist[]
+  resources        Resource[]
+  robots           Robot[]
+  destinations     Destination[]
+}
+
+model RefreshSession {
+  id           String          @id @default(uuid()) @db.Uuid
+  userId       String          @db.Uuid
+  user         User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tokenHash    String          @unique
+  familyId     String          @db.Uuid
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?         @unique @db.Uuid
+  replacement  RefreshSession? @relation("Rotation", fields: [replacedById], references: [id], onDelete: Restrict)
+  previous     RefreshSession? @relation("Rotation")
+  createdAt    DateTime        @default(now())
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+}
+
+model ExplorerAssignment {
+  id         String          @id @default(uuid()) @db.Uuid
+  operatorId String          @db.Uuid
+  explorerId String          @db.Uuid
+  operator   User            @relation(fields: [operatorId], references: [id], onDelete: Restrict)
+  explorer   ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  createdAt  DateTime        @default(now())
+  revokedAt  DateTime?
+
+  @@index([operatorId, revokedAt])
+  @@index([explorerId, revokedAt])
+}
+
+model Location {
+  id         String          @id @default(uuid()) @db.Uuid
+  explorerId String          @db.Uuid
+  explorer   ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  latitude   Float
+  longitude  Float
+  accuracy   Float?
+  altitude   Float?
+  recordedAt DateTime
+  receivedAt DateTime        @default(now())
+  source     DataSource
+
+  @@index([explorerId, recordedAt])
+}
+
+model WeatherObservation {
+  id            String          @id @default(uuid()) @db.Uuid
+  explorerId    String          @db.Uuid
+  explorer      ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  temperature   Float?
+  humidity      Float?
+  windSpeed     Float?
+  windDirection Float?
+  precipitation Float?
+  units         Json
+  provider      String
+  observedAt    DateTime
+  receivedAt    DateTime        @default(now())
+  source        DataSource
+
+  @@index([explorerId, observedAt])
+}
+
+model WeatherForecast {
+  id         String          @id @default(uuid()) @db.Uuid
+  explorerId String          @db.Uuid
+  explorer   ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  provider   String
+  issuedAt   DateTime
+  validAt    DateTime
+  values     Json
+  units      Json
+  source     DataSource      @default(EXTERNAL)
+
+  @@index([explorerId, validAt])
+}
+
+model HealthRecord {
+  id              String          @id @default(uuid()) @db.Uuid
+  explorerId      String          @db.Uuid
+  explorer        ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  heartRate       Float?
+  bodyTemperature Float?
+  fatigueLevel    Float?
+  hydrationLevel  Float?
+  activityLevel   Float?
+  units           Json
+  recordedAt      DateTime
+  receivedAt      DateTime        @default(now())
+  source          DataSource
+
+  @@index([explorerId, recordedAt])
+}
+
+model ExplorerActivity {
+  id            String          @id @default(uuid()) @db.Uuid
+  explorerId    String          @db.Uuid
+  explorer      ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  activityType  String
+  activityValue Float?
+  unit          String?
+  recordedAt    DateTime
+  receivedAt    DateTime        @default(now())
+  source        DataSource
+
+  @@index([explorerId, recordedAt])
+}
+
+model RiskAssessment {
+  id              String          @id @default(uuid()) @db.Uuid
+  explorerId      String          @db.Uuid
+  explorer        ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  overallScore    Float?
+  riskLevel       RiskLevel?
+  factors         Json
+  recommendations Json
+  inputReferences Json
+  dataQuality     Json
+  configVersion   String
+  source          DataSource      @default(DERIVED)
+  calculatedAt    DateTime        @default(now())
+
+  @@index([explorerId, calculatedAt])
+}
+
+model EnvironmentalEvent {
+  id          String                 @id @default(uuid()) @db.Uuid
+  explorerId  String                 @db.Uuid
+  explorer    ExplorerProfile        @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  type        EnvironmentalEventType
+  severity    Severity
+  description String
+  latitude    Float?
+  longitude   Float?
+  status      String                 @default("ACTIVE")
+  source      DataSource
+  observedAt  DateTime
+  createdAt   DateTime               @default(now())
+
+  @@index([explorerId, createdAt])
+}
+
+model Emergency {
+  id             String                @id @default(uuid()) @db.Uuid
+  explorerId     String                @db.Uuid
+  explorer       ExplorerProfile       @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  type           EmergencyType
+  severity       Severity
+  message        String?
+  context        Json
+  idempotencyKey String
+  payloadHash    String
+  status         EmergencyStatus       @default(ACTIVE)
+  triggeredAt    DateTime              @default(now())
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+  cancelledAt    DateTime?
+  transitions    EmergencyTransition[]
+
+  @@unique([explorerId, idempotencyKey])
+  @@index([status, triggeredAt])
+}
+
+model EmergencyTransition {
+  id          String           @id @default(uuid()) @db.Uuid
+  emergencyId String           @db.Uuid
+  emergency   Emergency        @relation(fields: [emergencyId], references: [id], onDelete: Restrict)
+  actorId     String           @db.Uuid
+  actor       User             @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  fromStatus  EmergencyStatus?
+  toStatus    EmergencyStatus
+  reason      String?
+  createdAt   DateTime         @default(now())
+
+  @@index([emergencyId, createdAt])
+}
+
+model Task {
+  id          String           @id @default(uuid()) @db.Uuid
+  explorerId  String           @db.Uuid
+  explorer    ExplorerProfile  @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  title       String
+  description String?
+  category    TaskCategory
+  priority    Int              @default(1)
+  status      TaskStatus       @default(PENDING)
+  dueAt       DateTime?
+  timezone    String           @default("UTC")
+  recurrence  Recurrence       @default(NONE)
+  completedAt DateTime?
+  createdAt   DateTime         @default(now())
+  occurrences TaskOccurrence[]
+
+  @@index([explorerId, dueAt])
+}
+
+model TaskOccurrence {
+  id             String    @id @default(uuid()) @db.Uuid
+  taskId         String    @db.Uuid
+  task           Task      @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  scheduledAt    DateTime
+  completedAt    DateTime?
+  reminderSentAt DateTime?
+
+  @@unique([taskId, scheduledAt])
+}
+
+model Equipment {
+  id            String          @id @default(uuid()) @db.Uuid
+  explorerId    String          @db.Uuid
+  explorer      ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  name          String
+  category      String
+  status        EquipmentStatus @default(UNKNOWN)
+  batteryLevel  Float?
+  operational   Boolean?
+  lastCheckedAt DateTime?
+  source        DataSource
+  updatedAt     DateTime        @updatedAt
+  items         ChecklistItem[]
+
+  @@unique([id, explorerId])
+  @@index([explorerId])
+}
+
+model Checklist {
+  id            String          @id @default(uuid()) @db.Uuid
+  explorerId    String          @db.Uuid
+  explorer      ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  name          String
+  departureAt   DateTime?
+  durationHours Float?
+  difficulty    String?
+  status        String          @default("NOT_EVALUATED")
+  readiness     Json?
+  evaluatedAt   DateTime?
+  createdAt     DateTime        @default(now())
+  items         ChecklistItem[]
+
+  @@unique([id, explorerId])
+  @@index([explorerId])
+}
+
+model ChecklistItem {
+  id          String     @id @default(uuid()) @db.Uuid
+  checklistId String     @db.Uuid
+  explorerId  String     @db.Uuid
+  checklist   Checklist  @relation(fields: [checklistId, explorerId], references: [id, explorerId], onDelete: Restrict)
+  equipmentId String?    @db.Uuid
+  equipment   Equipment? @relation(fields: [equipmentId, explorerId], references: [id, explorerId], onDelete: Restrict)
+  name        String
+  category    String
+  required    Boolean    @default(true)
+  checked     Boolean    @default(false)
+  operational Boolean?
+  quantity    Float?
+  unit        String?
+  notes       String?
+  verifiedAt  DateTime?
+
+  @@index([checklistId])
+}
+
+model Resource {
+  id              String                @id @default(uuid()) @db.Uuid
+  explorerId      String                @db.Uuid
+  explorer        ExplorerProfile       @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  type            String
+  currentQuantity Decimal               @db.Decimal(14, 4)
+  capacity        Decimal               @db.Decimal(14, 4)
+  unit            String
+  source          DataSource
+  updatedAt       DateTime              @updatedAt
+  consumptions    ResourceConsumption[]
+
+  @@index([explorerId])
+}
+
+model ResourceConsumption {
+  id             String     @id @default(uuid()) @db.Uuid
+  resourceId     String     @db.Uuid
+  resource       Resource   @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  amount         Decimal    @db.Decimal(14, 4)
+  unit           String
+  source         DataSource
+  recordedAt     DateTime
+  idempotencyKey String
+
+  @@unique([resourceId, idempotencyKey])
+}
+
+model Robot {
+  id            String          @id @default(uuid()) @db.Uuid
+  explorerId    String          @db.Uuid
+  explorer      ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  name          String
+  status        String          @default("UNKNOWN")
+  batteryLevel  Float?
+  latitude      Float?
+  longitude     Float?
+  source        DataSource
+  lastUpdatedAt DateTime
+
+  @@index([explorerId])
+}
+
+model Destination {
+  id         String          @id @default(uuid()) @db.Uuid
+  explorerId String          @db.Uuid
+  explorer   ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  name       String
+  kind       String
+  latitude   Float
+  longitude  Float
+  order      Int             @default(0)
+  source     DataSource
+  createdAt  DateTime        @default(now())
+
+  @@index([explorerId, order])
+}
+
+model Notification {
+  id         String                 @id @default(uuid()) @db.Uuid
+  userId     String                 @db.Uuid
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  title      String
+  message    String
+  type       String
+  severity   Severity
+  entityId   String?                @db.Uuid
+  readAt     DateTime?
+  createdAt  DateTime               @default(now())
+  deliveries NotificationDelivery[]
+
+  @@index([userId, createdAt, id])
+}
+
+model NotificationDelivery {
+  id             String         @id @default(uuid()) @db.Uuid
+  notificationId String         @unique @db.Uuid
+  notification   Notification   @relation(fields: [notificationId], references: [id], onDelete: Restrict)
+  status         DeliveryStatus @default(PENDING)
+  attempts       Int            @default(0)
+  nextAttemptAt  DateTime       @default(now())
+  emittedAt      DateTime?
+
+  @@index([status, nextAttemptAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @db.Uuid
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  action     String
+  entityType String
+  entityId   String?  @db.Uuid
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt, id])
+}

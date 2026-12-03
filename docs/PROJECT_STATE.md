@@ -43,3 +43,7 @@ The requested PDF conformity review and numbered phase planning are complete. Wa
 ## Future handoff template
 
 For each completed coherent task, append: step and outcome; created/modified files; added dependencies and exact versions; schema/migration changes; API/socket changes; commands actually run; verification results and skipped checks; visual evidence if relevant; known limitations; next task prerequisites/input files. Record implementation separately from unexecuted plans.
+
+### Database foundation verification
+
+Compose config validated; PostgreSQL 18.7 healthy; 25 domain tables plus migration history applied. Isolated integration suite migrates a fresh random DB and checks coordinate/resource constraints. Explicit opt-in development seed ran twice without overwriting existing credentials (two fixture users); database restart retained both users and readiness returned ready. No existing volume removed. Files: compose.yaml, env example, Prisma schema/migration/config/seed and ignore rules.

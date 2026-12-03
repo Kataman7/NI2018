@@ -1,3 +1,4 @@
+import { WorkModule } from './work/work.module';
 import { EmergencyModule } from './emergency/emergency.module';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -8,7 +9,7 @@ import { NotificationsModule } from './notifications.module';
 import { HealthController } from './controllers';
 import { FieldModule } from './field/field.module';
 @Module({
-  imports: [PersistenceModule, IdentityModule, NotificationsModule, FieldModule, EmergencyModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }])],
+  imports: [PersistenceModule, IdentityModule, NotificationsModule, FieldModule, EmergencyModule, WorkModule, ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }])],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

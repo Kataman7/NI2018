@@ -2,7 +2,7 @@
 
 ## Current authorization
 
-The user authorized implementation of **phases 1 through 5** on 2026-12-03, and explicitly requires shadcn/ui for the frontend. Scaffolding, compatible package installation, Compose PostgreSQL, migrations, host-run applications and verification within those phases are authorized. Phases 6 onward and production deployment remain outside this authorization.
+The user authorized implementation of **phases 1 through 10** on 2026-12-03, and explicitly requires shadcn/ui for the frontend. Scaffolding, compatible package installation, Compose PostgreSQL, migrations, host-run applications and verification within those phases are authorized. Operations preparation and isolated recovery verification are authorized. Live production deployment requires separate authorization.
 
 ## Read first
 

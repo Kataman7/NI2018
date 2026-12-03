@@ -358,6 +358,7 @@ model TaskOccurrence {
   reminderSentAt DateTime?
 
   @@unique([taskId, scheduledAt])
+  @@index([scheduledAt, reminderSentAt])
 }
 
 model Equipment {
@@ -411,6 +412,7 @@ model ChecklistItem {
   quantity    Float?
   unit        String?
   notes       String?
+  connectorVerified Boolean?
   verifiedAt  DateTime?
 
   @@index([checklistId])

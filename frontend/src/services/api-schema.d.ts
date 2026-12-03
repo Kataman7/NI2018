@@ -629,6 +629,182 @@ export interface paths {
         patch: operations["EmergencyController_cancel"];
         trace?: never;
     };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_list"];
+        put?: never;
+        post: operations["TasksController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["TasksController_cancel"];
+        options?: never;
+        head?: never;
+        patch: operations["TasksController_edit"];
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/occurrences/{occurrenceId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["TasksController_complete"];
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DepartureController_gear"];
+        put?: never;
+        post: operations["DepartureController_addGear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DepartureController_removeGear"];
+        options?: never;
+        head?: never;
+        patch: operations["DepartureController_updateGear"];
+        trace?: never;
+    };
+    "/api/v1/checklists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DepartureController_trips"];
+        put?: never;
+        post: operations["DepartureController_addTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checklists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DepartureController_trip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["DepartureController_updateTrip"];
+        trace?: never;
+    };
+    "/api/v1/checklists/{id}/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DepartureController_evaluate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checklists/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DepartureController_addItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checklists/{id}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DepartureController_removeItem"];
+        options?: never;
+        head?: never;
+        patch: operations["DepartureController_updateItem"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -988,6 +1164,181 @@ export interface components {
         };
         ReasonDto: {
             reason: string;
+        };
+        OccurrenceView: {
+            id: string;
+            /** Format: date-time */
+            scheduledAt: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date-time */
+            reminderSentAt: string | null;
+        };
+        TaskView: {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            category: "MEDICAL" | "TECHNICAL" | "MAINTENANCE" | "SAFETY" | "GENERAL";
+            priority: number;
+            /** Format: date-time */
+            dueAt: string | null;
+            /** @enum {string} */
+            recurrence: "NONE" | "DAILY" | "WEEKLY";
+            timezone: string;
+            status: string;
+            occurrence: components["schemas"]["OccurrenceView"] | null;
+            overdue: boolean;
+        };
+        TaskPage: {
+            items: components["schemas"]["TaskView"][];
+            nextCursor: string | null;
+        };
+        TaskDto: {
+            title: string;
+            description?: string;
+            /** @enum {string} */
+            category: "MEDICAL" | "TECHNICAL" | "MAINTENANCE" | "SAFETY" | "GENERAL";
+            priority: number;
+            /** Format: date-time */
+            dueAt: string;
+            /** @enum {string} */
+            recurrence: "NONE" | "DAILY" | "WEEKLY";
+        };
+        TaskPatch: {
+            title?: string;
+            description?: string;
+            /** @enum {string} */
+            category?: "MEDICAL" | "TECHNICAL" | "MAINTENANCE" | "SAFETY" | "GENERAL";
+            priority?: number;
+            /** Format: date-time */
+            dueAt?: string;
+            /** @enum {string} */
+            recurrence?: "NONE" | "DAILY" | "WEEKLY";
+        };
+        OccurrencePage: {
+            items: components["schemas"]["OccurrenceView"][];
+            nextCursor: string | null;
+        };
+        GearView: {
+            id: string;
+            name: string;
+            category: string;
+            /** @enum {string} */
+            status: "OPERATIONAL" | "WARNING" | "DAMAGED" | "MISSING" | "UNKNOWN";
+            operational: boolean | null;
+            batteryLevel: number | null;
+            /** Format: date-time */
+            lastCheckedAt: string | null;
+            source: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GearPage: {
+            items: components["schemas"]["GearView"][];
+            nextCursor: string | null;
+        };
+        GearDto: {
+            name: string;
+            /** @enum {string} */
+            category: "COMMUNICATION" | "SAFETY" | "POWER" | "OTHER";
+            /** @enum {string} */
+            status: "OPERATIONAL" | "WARNING" | "DAMAGED" | "MISSING" | "UNKNOWN";
+            operational?: boolean;
+            batteryLevel?: number;
+            /** Format: date-time */
+            lastCheckedAt?: string;
+            /** @enum {string} */
+            source: "MANUAL" | "SIMULATED";
+        };
+        GearPatch: {
+            name?: string;
+            /** @enum {string} */
+            category?: "COMMUNICATION" | "SAFETY" | "POWER" | "OTHER";
+            /** @enum {string} */
+            status?: "OPERATIONAL" | "WARNING" | "DAMAGED" | "MISSING" | "UNKNOWN";
+            operational?: boolean;
+            batteryLevel?: number;
+            /** Format: date-time */
+            lastCheckedAt?: string;
+            /** @enum {string} */
+            source?: "MANUAL" | "SIMULATED";
+        };
+        ItemView: {
+            id: string;
+            name: string;
+            category: string;
+            equipmentId: string | null;
+            required: boolean;
+            checked: boolean;
+            connectorVerified: boolean | null;
+            quantity: number | null;
+            verifiedAt: string | null;
+        };
+        RequirementView: {
+            type: string;
+            unit: string;
+            required: number;
+            available: number | null;
+        };
+        ReadinessView: {
+            ready: boolean;
+            version: string;
+            blockers: string[];
+            completionPercent: number;
+            provisions: components["schemas"]["RequirementView"][];
+            /** Format: date-time */
+            evaluatedAt: string;
+        };
+        TripView: {
+            id: string;
+            name: string;
+            /** Format: date-time */
+            departureAt: string | null;
+            durationHours: number | null;
+            difficulty: string | null;
+            items: components["schemas"]["ItemView"][];
+            readiness: components["schemas"]["ReadinessView"];
+        };
+        TripPage: {
+            items: components["schemas"]["TripView"][];
+            nextCursor: string | null;
+        };
+        TripDto: {
+            name: string;
+            /** Format: date-time */
+            departureAt: string;
+            durationHours: number;
+            /** @enum {string} */
+            difficulty: "STANDARD" | "DEMANDING";
+        };
+        TripPatch: {
+            name?: string;
+            /** Format: date-time */
+            departureAt?: string;
+            durationHours?: number;
+            /** @enum {string} */
+            difficulty?: "STANDARD" | "DEMANDING";
+        };
+        ItemDto: {
+            name: string;
+            /** @enum {string} */
+            category: "COMMUNICATION" | "SAFETY" | "POWER" | "OTHER";
+            equipmentId?: string | null;
+            required: boolean;
+            checked?: boolean;
+            connectorVerified?: boolean;
+            quantity?: number;
+        };
+        ItemPatch: {
+            name?: string;
+            /** @enum {string} */
+            category?: "COMMUNICATION" | "SAFETY" | "POWER" | "OTHER";
+            equipmentId?: string | null;
+            required?: boolean;
+            checked?: boolean;
+            connectorVerified?: boolean;
+            quantity?: number;
         };
     };
     responses: never;
@@ -2101,6 +2452,461 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["IncidentView"];
+                    };
+                };
+            };
+        };
+    };
+    TasksController_list: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskPage"];
+                    };
+                };
+            };
+        };
+    };
+    TasksController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskView"];
+                    };
+                };
+            };
+        };
+    };
+    TasksController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskView"];
+                    };
+                };
+            };
+        };
+    };
+    TasksController_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskView"];
+                    };
+                };
+            };
+        };
+    };
+    TasksController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                occurrenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OccurrenceView"];
+                    };
+                };
+            };
+        };
+    };
+    TasksController_history: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OccurrencePage"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_gear: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GearPage"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_addGear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GearDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GearView"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_removeGear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GearView"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_updateGear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GearPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GearView"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_trips: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TripPage"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_addTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TripView"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_trip: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TripView"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_updateTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TripView"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_evaluate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TripView"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_addItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TripView"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_removeItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TripView"];
+                    };
+                };
+            };
+        };
+    };
+    DepartureController_updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TripView"];
                     };
                 };
             };

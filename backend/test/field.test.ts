@@ -114,6 +114,46 @@ test('isolated field and emergency workflows',async t=>{
    assert.equal(await db.emergencyTransition.count({where:{emergencyId:id}}),3);
    assert.equal(await db.notification.count({where:{entityId:id,type:'emergency.escalated'}}),1);
   });
+  await t.test('recurring tasks retain completion and schedule reminders once',async()=>{
+   const due=new Date(Date.UTC(2026,2,29,1));
+   const auth=(u:typeof a)=>['Authorization',token(u)] as const;
+   const task=await api.post('/api/v1/tasks').set(...auth(a)).send({title:'Check radio',category:'TECHNICAL',priority:2,dueAt:due.toISOString(),recurrence:'DAILY'});
+   assert.equal(task.status,201);
+   const {TasksService}=await import('../dist/work/tasks.service.js');
+   const scheduler=app!.get(TasksService);
+   await Promise.all([scheduler.tick(due),new TasksService(db).tick(due)]);
+   const id=task.body.data.id, occurrence=task.body.data.occurrence.id;
+   assert.equal(await db.notification.count({where:{entityId:id,type:'task.due'}}),1);
+   const rows=await db.taskOccurrence.findMany({where:{taskId:id},orderBy:{scheduledAt:'asc'}});
+   assert.equal(rows.length,2);
+   assert.equal(rows[1]?.scheduledAt.toISOString(),'2026-03-30T01:00:00.000Z');
+   const completion='/api/v1/tasks/'+id+'/occurrences/'+occurrence+'/complete';
+   assert.equal((await api.patch(completion).set(...auth(b)).send({})).status,404);
+   const first=await api.patch(completion).set(...auth(a)).send({});
+   const repeat=await api.patch(completion).set(...auth(a)).send({});
+   assert.ok(first.body.data.completedAt);
+   assert.equal(first.body.data.completedAt,repeat.body.data.completedAt);
+  });
+  await t.test('readiness uses verified equipment and actual stock, independently of checkboxes',async()=>{
+   const post=(path:string,body:object,u=a)=>api.post('/api/v1/'+path).set('Authorization',token(u)).send(body);
+   const plan=await post('checklists',{name:'Test outing',departureAt:new Date(Date.now()+3600000).toISOString(),difficulty:'STANDARD',durationHours:6});
+   assert.equal(plan.status,201);
+   const path='checklists/'+plan.body.data.id;
+   const gear=await post('equipment',{name:'Radio',category:'COMMUNICATION',status:'OPERATIONAL',batteryLevel:10,operational:true,lastCheckedAt:now(),source:'MANUAL'});
+   assert.equal(gear.status,201);
+   const item={name:'Radio',category:'COMMUNICATION',equipmentId:gear.body.data.id,required:true,checked:true,quantity:1};
+   const another=await post('checklists',{name:'Other outing',departureAt:new Date(Date.now()+3600000).toISOString(),difficulty:'STANDARD',durationHours:6},b);
+   assert.equal((await post('checklists/'+another.body.data.id+'/items',item,b)).status,404);
+   const result=(await post(path+'/items',item)).body.data.readiness;
+   assert.equal(result.completionPercent,100);
+   assert.equal(result.ready,false);
+   assert.ok(result.blockers.some((v:string)=>v.includes('connector')));
+   assert.ok(result.blockers.some((v:string)=>v.includes('battery')));
+   assert.ok(result.blockers.includes('WATER stock is unknown.'));
+   assert.equal(result.provisions.find((v:{type:string})=>v.type==='WATER').required,3);
+   const updated=await api.patch('/api/v1/'+path).set('Authorization',token(a)).send({durationHours:12,difficulty:'DEMANDING'});
+   assert.equal(updated.body.data.readiness.provisions.find((v:{type:string})=>v.type==='WATER').required,9);
+  });
   await t.test('escalation resumes after restarting the application',async()=>{
    const submitted=await api.post('/api/v1/emergencies').set('Authorization',token(a)).send({key:randomUUID(),message:'SIMULATED restart test'});
    assert.equal(submitted.status,201);

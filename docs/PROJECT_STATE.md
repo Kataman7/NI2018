@@ -17,3 +17,6 @@ Updated 2026-12-03. User authorized phases 1–5; phases 6–10 and production d
 Implement location/destinations, weather/environment, manual health/activity, versioned backend risk, cockpit, persisted SOS lifecycle and durable internal escalation. Every coherent feature gets a separate verified commit, per AGENTS.md.
 
 No diagnosis, physical sensors, safe routing, consciousness detection, external rescue dispatch or production SLA is claimed. Supporting services use Compose; applications run directly with pnpm. Secrets remain ignored.
+
+### Step 8 backend completed
+Location ingestion/current/history and owned destination CRUD implemented; 9 isolated tests passed including scope, future/invalid coordinates and destination ownership. Build/lint passed. OpenAPI and generated client updated. Map/frontend work follows the inspected phase 4–5 concept.

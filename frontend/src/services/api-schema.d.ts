@@ -277,6 +277,86 @@ export interface paths {
         patch: operations["NotificationsController_read"];
         trace?: never;
     };
+    "/api/v1/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["LocationController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LocationController_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LocationController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LocationController_destinations"];
+        put?: never;
+        post: operations["LocationController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/destinations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["LocationController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["LocationController_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -351,6 +431,79 @@ export interface components {
         NotificationPage: {
             items: components["schemas"]["NotificationView"][];
             nextCursor: string | null;
+        };
+        LocationDto: {
+            latitude: number;
+            longitude: number;
+            accuracy?: number;
+            altitude?: number;
+            /** Format: date-time */
+            recordedAt: string;
+            /**
+             * @description EXTERNAL only represents a browser-reported fix; it is not server-verified GPS.
+             * @enum {string}
+             */
+            source: "MANUAL" | "EXTERNAL" | "SIMULATED";
+        };
+        LocationView: {
+            latitude: number;
+            longitude: number;
+            accuracy?: number;
+            altitude?: number;
+            /** Format: date-time */
+            recordedAt: string;
+            /**
+             * @description EXTERNAL only represents a browser-reported fix; it is not server-verified GPS.
+             * @enum {string}
+             */
+            source: "MANUAL" | "EXTERNAL" | "SIMULATED";
+            id: string;
+            explorerId: string;
+            /** Format: date-time */
+            receivedAt: string;
+        };
+        LocationCurrent: {
+            location: components["schemas"]["LocationView"] | null;
+            /** @enum {string} */
+            freshness: "CURRENT" | "STALE" | "MISSING" | "INVALID";
+        };
+        LocationPage: {
+            items: components["schemas"]["LocationView"][];
+            nextCursor: string | null;
+        };
+        DestinationView: {
+            name: string;
+            /** @enum {string} */
+            kind: "CAMP" | "HELISURFACE" | "WAYPOINT";
+            latitude: number;
+            longitude: number;
+            order: number;
+            /** @enum {string} */
+            source: "MANUAL" | "SIMULATED";
+            id: string;
+            explorerId: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        DestinationDto: {
+            name: string;
+            /** @enum {string} */
+            kind: "CAMP" | "HELISURFACE" | "WAYPOINT";
+            latitude: number;
+            longitude: number;
+            order: number;
+            /** @enum {string} */
+            source: "MANUAL" | "SIMULATED";
+        };
+        DestinationPatch: {
+            name?: string;
+            /** @enum {string} */
+            kind?: "CAMP" | "HELISURFACE" | "WAYPOINT";
+            latitude?: number;
+            longitude?: number;
+            order?: number;
+            /** @enum {string} */
+            source?: "MANUAL" | "SIMULATED";
         };
     };
     responses: never;
@@ -784,6 +937,177 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["NotificationView"];
+                    };
+                };
+            };
+        };
+    };
+    LocationController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LocationView"];
+                    };
+                };
+            };
+        };
+    };
+    LocationController_current: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LocationCurrent"];
+                    };
+                };
+            };
+        };
+    };
+    LocationController_history: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LocationPage"];
+                    };
+                };
+            };
+        };
+    };
+    LocationController_destinations: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DestinationView"][];
+                    };
+                };
+            };
+        };
+    };
+    LocationController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DestinationView"];
+                    };
+                };
+            };
+        };
+    };
+    LocationController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DestinationView"];
+                    };
+                };
+            };
+        };
+    };
+    LocationController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DestinationView"];
                     };
                 };
             };

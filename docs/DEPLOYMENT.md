@@ -1,38 +1,17 @@
-# Supporting services and deployment plan
+# Runtime, staging and recovery
 
-No Compose file, Dockerfile, service, build, deployment or database has been created or started. This is the intended infrastructure boundary required by the user.
+The verified local setup runs Vite and Nest on the host with PostgreSQL in Compose on loopback. Follow the [README](../README.md). Use docker compose stop db to stop PostgreSQL while preserving its volume. The backend consumes NODE_ENV, PORT, DATABASE_URL, JWT_ACCESS_SECRET and FRONTEND_URL. A production build defaults to the page origin for API and WebSocket calls. Development defaults to localhost:3000.
 
-## Development topology
+## Linux host preparation
 
-| Component | How it will run | Planned local address |
-| --- | --- | --- |
-| React/Vite frontend | Host pnpm process | localhost:5173 |
-| NestJS backend | Host pnpm process | localhost:3000 |
-| PostgreSQL | Docker Compose db service | 127.0.0.1:5432 binding to container port 5432 |
-| Test PostgreSQL | Isolated Compose profile/service or isolated database | Separate port/database/volume, never development data |
+Use a dedicated explorer-assist service account and releases under /srv/explorer-assist. Install the pinned Node and pnpm runtimes and stage the lockfile, generated Prisma client, backend build and static frontend build. Keep /etc/explorer-assist/backend.env readable only by the service operator and set HTTPS FRONTEND_URL exactly. Run the loopback-only Compose database from a protected directory with its own environment file. Install reviewed migrations before switching the application symlink.
 
-The host backend DATABASE_URL uses 127.0.0.1, not Docker's internal db hostname. Container-to-container tools use the Compose service name. Verify chosen ports are free and document overrides. Bind the development database to loopback only, with credentials in ignored local environment configuration and a named persistent volume. Add health checks, restart policy and a pinned verified image. Confirm the selected PostgreSQL image's documented data directory before configuring the volume.
+Use the [systemd unit example](../ops/explorer-assist.service.example) with the installed Node path, and the [Caddyfile example](../ops/Caddyfile.example) with EXPLORER_HOST supplied to the Caddy service. Configure DNS, inbound HTTPS, journald retention and readiness monitoring for the actual site. Caddy serves frontend deep links, proxies API and Socket.IO, and hides Swagger externally. Test login, session renewal, a protected API, socket reconnect and staged SOS before release. Staging and production use separate credentials and databases.
 
-No frontend/backend Compose service and no frontend/backend Dockerfile. Do not install native PostgreSQL as a fallback. Add other supporting services only for demonstrated needs, then run them with Compose. Initial scope needs no Redis, broker, MinIO, admin dashboard or observability stack.
+## Backup and recovery
 
-## Future setup order
+Draft demo objectives are a daily protected backup, no more than 24 hours of data loss, and restoration within 4 hours. Keep seven daily encrypted backups in protected off-host storage with restricted access. Validate the target retention and privacy policy before operational use. Restrict plaintext dump files with a private directory and umask 077, run pg_dump in custom format, encrypt before moving it off host, and remove the transient copy after validation.
 
-1. Verify Docker/Compose and agreed runtime versions; prepare ignored environment files from safe examples.
-2. Validate Compose, then start only db and wait for its health check.
-3. Install backend locked dependencies; generate Prisma client; apply development migrations and explicit demo seed; start host backend.
-4. Install frontend locked dependencies; point its API/socket configuration to the host backend; start host frontend.
-5. Verify health, database readiness, login, dashboard and an authorized Socket.IO connection.
+Routine release rollback stops the new backend, resets the release symlink to the last verified build, and starts that build only if it is compatible with the applied schema. For incompatible changes, freeze writes, inspect migration history, restore a selected trusted archive into a fresh database, verify counts and critical read paths, then obtain the data-loss decision before cutting over. Keep the failed database available for investigation. Repeat readiness, scoped API and socket checks before reopening access.
 
-Future command intent: docker compose config, docker compose up -d db, and docker compose ps. Use pnpm for all application installs and scripts; CI uses pnpm install --frozen-lockfile against the committed pnpm-lock.yaml. Pin the pnpm version in packageManager. Exact package script names and migration commands will be recorded after scaffold; none are asserted to exist now. Normal shutdown stops host apps and uses docker compose stop. Do not use volume-removal flags as routine cleanup.
-
-## Environment contract to finalize
-
-Backend: NODE_ENV, PORT, DATABASE_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, token lifetimes, FRONTEND_URL and provider-specific weather configuration only if required. Frontend: VITE_API_URL, VITE_SOCKET_URL and map tile configuration. Define VITE_API_URL as the backend origin; centralized client appends /api/v1 exactly once. Never put private keys or database credentials in VITE variables.
-
-## Production preparation
-
-Choose the host before writing deployment config. Plan frontend static build serving and a managed host backend process/service outside Compose. Supporting PostgreSQL remains private in Compose on the chosen host. A support reverse proxy may use Compose if needed, but it must not become an application container; serving the frontend build directly remains a host concern under this plan. Route /api/v1 and /socket.io to the backend with HTTPS/WebSocket support, and configure SPA deep-link fallback in the static host.
-
-Separate liveness from database readiness; use structured redacted logs and rotation. CI validates exact locked installs, type/lint/test/build, migrations against isolated PostgreSQL and Compose config. It does not build application Docker images.
-
-Before production: create backup/retention and isolated restore procedures, protect backup secrets/data, review migration reversibility and rollback compatibility, and verify proxy/API/socket/HTTPS behavior in staging. A rollback restores the prior host application release and compatible schema; database restore requires a deliberate recovery decision. Record actual commands and outcomes before claiming deployment or recovery success.
+The [verification record](VERIFICATION.md) records a fresh isolated restore and local HTTPS proxy smoke before and after restart. The Linux service unit, hosted workflow, public TLS and production recovery objectives remain to be validated in the eventual environment.

@@ -1,0 +1,43 @@
+name: Verify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26.14.0
+          cache: pnpm
+      - name: Start isolated PostgreSQL
+        shell: bash
+        run: |
+          set -eu
+          db_password="$(openssl rand -hex 24)"
+          jwt_secret="$(openssl rand -hex 32)"
+          printf '::add-mask::%s\n' "$db_password" "$jwt_secret"
+          printf 'POSTGRES_PASSWORD=%s\n' "$db_password" > .env
+          printf 'NODE_ENV=test\nDATABASE_URL=postgresql://explorer:%s@127.0.0.1:5432/explorer_assist\nJWT_ACCESS_SECRET=%s\nFRONTEND_URL=http://localhost:5173\n' "$db_password" "$jwt_secret" > backend/.env
+          docker compose config --quiet
+          docker compose up -d --wait db
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm db:migrate
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+      - name: Verify generated API contracts
+        run: |
+          pnpm --filter @explorer/backend openapi
+          pnpm exec openapi-typescript docs/openapi.json -o frontend/src/services/api-schema.d.ts
+          git diff --exit-code -- docs/openapi.json frontend/src/services/api-schema.d.ts
+      - name: Stop PostgreSQL
+        if: always()
+        run: docker compose stop db

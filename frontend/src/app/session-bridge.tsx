@@ -11,7 +11,10 @@ export function useConnection() {
     const socket=io(import.meta.env.VITE_SOCKET_URL||'http://localhost:3000',{auth:{token},transports:['websocket']});
     socket.on('session.ready',()=>{setConnected(true);void query.invalidateQueries();});
     socket.on('disconnect',()=>setConnected(false));socket.on('connect_error',()=>setConnected(false));
-    socket.on('notification.created',()=>{void query.invalidateQueries({queryKey:['notifications']});});
+    socket.on('notification.created',()=>{void query.invalidateQueries({queryKey:['notifications']});void query.invalidateQueries({queryKey:['field','/emergencies']});});
+    for(const event of ['explorer.location.updated','explorer.health.updated','explorer.activity.updated','weather.updated','risk.updated','environmental.alert.created','environmental.alert.updated','emergency.updated']){
+      socket.on(event,()=>{void query.invalidateQueries({queryKey:['field']});});
+    }
     const timer=setTimeout(()=>{void refreshSession().catch(()=>undefined);},12*60000);
     return()=>{clearTimeout(timer);socket.disconnect();setConnected(false);};
   },[token,query]);

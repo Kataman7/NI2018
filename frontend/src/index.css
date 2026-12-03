@@ -25,6 +25,8 @@
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
+    --color-emergency: #EF4444;
+    --color-emergency-foreground: #160507;
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -117,7 +119,7 @@
 .auth-footer { text-align:center; padding:48px 24px 56px; color:var(--muted-foreground); font-size:15px; }
 .name-fields { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
 .app-layout { min-height:100svh; display:flex; }
-.desktop-sidebar { width:240px; flex-shrink:0; background:var(--card); border-right:1px solid var(--border); padding:28px 18px; display:flex; flex-direction:column; position:sticky; top:0; height:100svh; }
+.desktop-sidebar { width:220px; flex-shrink:0; background:var(--card); border-right:1px solid var(--border); padding:28px 18px; display:flex; flex-direction:column; position:sticky; top:0; height:100svh; }
 .desktop-sidebar .brand { gap:10px; font-size:20px; margin-bottom:40px; }
 .desktop-sidebar .brand svg { width:28px; height:28px; }
 nav { display:flex; flex-direction:column; gap:8px; }

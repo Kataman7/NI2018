@@ -11,7 +11,7 @@ import type {components} from '@/services/api-schema';
 
 export type Model<K extends keyof components['schemas']> = components['schemas'][K];
 export async function get<T>(path:string){return (await api.get<{data:T}>(path)).data.data;}
-export function useField<T>(path:string) {return useQuery({queryKey:['field',path],queryFn:()=>get<T>(path),refetchInterval:60000});}
+export function useField<T>(path:string,enabled=true) {return useQuery({queryKey:['field',path],queryFn:()=>get<T>(path),enabled,refetchInterval:60000});}
 export function useFieldRefresh(){const client=useQueryClient();return ()=>client.invalidateQueries({queryKey:['field']});}
 export const dated = (date:string) => new Date(date).toLocaleString();
 export const localNow = () => {const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);};
@@ -30,7 +30,7 @@ export function Choice({name,label,items,initial}:{name:string;label:string;item
 }
 export function History<T extends {id:string}>({path,empty,row}:{path:string;empty:string;row:(item:T)=>ReactNode}){
  const q=useInfiniteQuery({queryKey:['field',path,'history'],initialPageParam:null as string|null,
-   queryFn:({pageParam})=>get<{items:T[];nextCursor:string|null}>(path+'?limit=10'+(pageParam?'&cursor='+pageParam:'')),
+   queryFn:({pageParam})=>get<{items:T[];nextCursor:string|null}>(path+(path.includes('?')?'&':'?')+'limit=10'+(pageParam?'&cursor='+pageParam:'')),
    getNextPageParam:p=>p.nextCursor});
  const items=q.data?.pages.flatMap(p=>p.items)??[];
  return <><Failure error={q.error}/>{q.isPending?<Loading/>:items.length?<ul className="divide-y divide-border">{items.map(item=><li className="py-3" key={item.id}>{row(item)}</li>)}</ul>:!q.error&&<p className="text-muted-foreground">{empty}</p>}{q.hasNextPage&&<Button variant="outline" disabled={q.isFetchingNextPage} onClick={()=>void q.fetchNextPage()}>Load more</Button>}</>;

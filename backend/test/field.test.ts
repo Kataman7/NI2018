@@ -114,6 +114,25 @@ test('isolated field and emergency workflows',async t=>{
    assert.equal(await db.emergencyTransition.count({where:{emergencyId:id}}),3);
    assert.equal(await db.notification.count({where:{entityId:id,type:'emergency.escalated'}}),1);
   });
+  await t.test('escalation resumes after restarting the application',async()=>{
+   const submitted=await api.post('/api/v1/emergencies').set('Authorization',token(a)).send({key:randomUUID(),message:'SIMULATED restart test'});
+   assert.equal(submitted.status,201);
+   const id=submitted.body.data.id;
+   await app!.close();
+   app=undefined;
+   app=(await createApp()).app;
+   await app.listen(0,'127.0.0.1');
+   const restarted=app.get(PrismaService);
+   const {EmergencyService}=await import('../dist/emergency/emergency.service.js');
+   const worker=app.get(EmergencyService);
+   const due=new Date(Date.now()+121000);
+   await worker.escalate(due);
+   await worker.escalate(due);
+   assert.equal((await restarted.emergency.findUniqueOrThrow({where:{id}})).escalationAttempts,1);
+   const notices=await restarted.notification.findMany({where:{entityId:id,type:'emergency.escalated'},include:{deliveries:true}});
+   assert.deepEqual(notices.map(n=>n.userId).sort(),[operator.user.id,root.user.id].sort());
+   assert.ok(notices.every(n=>n.deliveries.length===1));
+  });
  }finally{
   if(app)await app.close();
   await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`);await admin.end();process.env.DATABASE_URL=original;

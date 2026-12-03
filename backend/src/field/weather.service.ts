@@ -1,3 +1,4 @@
+import {RiskService} from './risk.service';
 import {Injectable} from '@nestjs/common';
 import {z} from 'zod';
 import {PrismaService} from '../prisma.service';
@@ -31,7 +32,7 @@ export class WeatherProvider {
 }
 @Injectable()
 export class WeatherService {
- constructor(private db:PrismaService,private provider:WeatherProvider){}
+ constructor(private db:PrismaService,private provider:WeatherProvider,private risk:RiskService){}
  async snapshot(explorerId:string){
   const [current,state,position]=await Promise.all([this.db.weatherObservation.findFirst({where:{explorerId},orderBy:[{receivedAt:'desc'},{id:'desc'}]}),this.db.weatherFetchState.findUnique({where:{explorerId}}),this.db.location.findFirst({where:{explorerId},orderBy:[{recordedAt:'desc'},{id:'desc'}]})]);
   const forecast=current?await this.db.weatherForecast.findMany({where:{explorerId,issuedAt:current.receivedAt},orderBy:{validAt:'asc'},take:24}):[];
@@ -52,8 +53,7 @@ export class WeatherService {
   if(!claim)return this.snapshot(explorerId);
   try{
    const data=await this.provider.fetch(claim.latitude,claim.longitude),receivedAt=new Date(),observedAt=new Date(data.current.time*1000);
-   await this.db.$transaction(async tx=>{
-    await lockExplorer(tx,explorerId);
+   await this.risk.mutate(explorerId,'weather.updated',async tx=>{
     const w=await tx.weatherObservation.create({data:{explorerId,latitude:claim.latitude,longitude:claim.longitude,temperature:data.current.temperature_2m,humidity:data.current.relative_humidity_2m,windSpeed:data.current.wind_speed_10m,precipitation:data.current.precipitation,units:WEATHER_UNITS,provider:'Open-Meteo model',source:'EXTERNAL',observedAt,receivedAt}});
     const hourly=data.hourly;
     const indices=hourly.time.map((v,i)=>({v,i})).filter(x=>x.v*1000>=receivedAt.getTime()).slice(0,24);

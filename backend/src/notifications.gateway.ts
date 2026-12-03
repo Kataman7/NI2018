@@ -5,6 +5,7 @@ import { AuthService } from './auth.service';
 import { PrismaService } from './prisma.service';
 import { config } from './config';
 import { Principal } from './common/http';
+import {randomUUID} from 'node:crypto';
 @Injectable()
 @WebSocketGateway({ cors: { origin: config.FRONTEND_URL, credentials: true }, maxHttpBufferSize: 16384 })
 export class NotificationsGateway implements OnGatewayConnection, OnModuleInit, OnModuleDestroy {
@@ -41,6 +42,11 @@ export class NotificationsGateway implements OnGatewayConnection, OnModuleInit, 
       try { const token = socket.handshake.auth.token as string; const p = await this.auth.authenticate(token); await this.rooms(socket, p); }
       catch { socket.disconnect(true); }
     }
+  }
+  async publish(explorerId:string,eventType:string) {
+    if(!this.server)return;
+    await this.revalidate();
+    this.server.to('explorer:'+explorerId).emit(eventType,{eventId:randomUUID(),eventType,occurredAt:new Date().toISOString(),explorerId,payload:{}});
   }
   private async tick() {
     if (this.running || !this.server) return;

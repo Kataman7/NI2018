@@ -1,6 +1,6 @@
-# Planned risk engine
+# Risk engine
 
-The risk engine is deterministic, explainable **demo decision support**, not a medical diagnostic tool. No algorithm, coefficient, physiological threshold, or freshness interval is implemented or clinically validated here.
+The risk engine is deterministic, explainable **demo decision support**, not a medical diagnostic tool. The backend implements the unvalidated demo-v1 rules below.
 
 Inputs from the idea: temperature, humidity, wind, reported heart rate/body temperature, fatigue, hydration/activity, inactivity, and environmental hazards. Each input needs value/unit, observation time, provenance and validity. A browser interaction timestamp is not proof of physical activity or consciousness.
 
@@ -15,7 +15,7 @@ Inputs from the idea: temperature, humidity, wind, reported heart rate/body temp
 
 Category bands copied from the idea: LOW 0-24, MODERATE 25-49, HIGH 50-74, CRITICAL 75-100. Decide rounding before category mapping. These are configurable application bands, not medical standards. Individual factor severity uses one documented vocabulary; do not mix the PDF's RiskLevel and Severity enums accidentally.
 
-Step 11 must choose and document exact demo coefficients, units, thresholds, minimum input set and rounding before code. Current docs deliberately do not invent medical cutoffs. New valid environmental/health/activity observations trigger reevaluation; a backend schedule also handles stale inputs/inactivity without fresh writes. Do not overwrite historical assessments.
+The combined score requires complete current model weather (1 hour), reported fatigue and hydration (2 hours), and an activity report (24 hours). Weather contributes 35%, self-report 35%, time since report 20%, and active hazards 10%. Each component is clamped to 0–100. Weather uses the maximum of (C−30)/15, (km/h−20)/60 and (30−humidity percent)/30, multiplied by 100. Self-report takes maximum of fatigue/10 and 1−hydration/10, multiplied by 100. Time since report uses (minutes−30)/150, multiplied by 100. Hazards aged at most 24 hours map INFO/WARNING/DANGER/CRITICAL to 0/25/65/100, using the maximum or zero if absent. Round the weighted total to an integer before category selection. Heart rate and body temperature are recorded but do not drive this demo score. Weather from a changed location fails the completeness gate. New valid environmental/health/activity observations trigger reevaluation; a backend schedule also handles stale inputs/inactivity without fresh writes. Do not overwrite historical assessments.
 
 ## Acceptance cases
 

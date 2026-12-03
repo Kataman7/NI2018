@@ -1,3 +1,4 @@
+import {RiskService} from './risk.service';
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards, NotFoundException, BadRequestException } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '../auth.guard';
@@ -7,11 +8,11 @@ import { ScopeService, observed, page, freshness, lockExplorer } from './scope.s
 import { ScopeQuery, HistoryQuery, LocationDto, LocationView, LocationCurrent, LocationPage, DestinationDto, DestinationPatch, DestinationView } from './field.dto';
 @ApiTags('Location and itinerary') @ApiBearerAuth() @UseGuards(AuthGuard) @Controller()
 export class LocationController {
- constructor(private db:PrismaService,private scope:ScopeService) {}
+ constructor(private db:PrismaService,private scope:ScopeService,private risk:RiskService) {}
  @Post('locations') @ApiCreatedResponse({type:LocationView})
  async create(@Req() req:AuthRequest,@Body() dto:LocationDto) {
    const explorerId=this.scope.own(req.principal), recordedAt=observed(dto.recordedAt);
-   return this.db.$transaction(async tx=>{await lockExplorer(tx,explorerId);return tx.location.create({data:{...dto,explorerId,recordedAt}});});
+   return this.risk.mutate(explorerId,'explorer.location.updated',async tx=>{return tx.location.create({data:{...dto,explorerId,recordedAt}});});
  }
  @Get('locations/current') @ApiOkResponse({type:LocationCurrent})
  async current(@Req() req:AuthRequest,@Query() query:ScopeQuery) {

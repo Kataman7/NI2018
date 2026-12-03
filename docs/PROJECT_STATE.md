@@ -23,3 +23,6 @@ Location ingestion/current/history and owned destination CRUD implemented; 9 iso
 
 ### Steps 9–10 backend
 Added persistent weather refresh status, cached forecasts, manual hazards, health and activity histories. Eleven tests passed including provider timeout/rate limit, concurrent refresh, history, validation and scope. The weather migration initially hit a duplicate constraint name. Completed the remaining constraints and reconciled Prisma history without resetting the development database. Fresh test databases migrated successfully.
+
+### Steps 11–12 backend
+Versioned risk evaluation runs on field writes, on explicit recalculation and on a minute ageing schedule. The scoped cockpit endpoint returns dated backend snapshots and missing states. OpenAPI and generated frontend types updated.

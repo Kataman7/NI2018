@@ -5,5 +5,8 @@ import { LocationController } from './location.controller';
 import { WeatherController } from './weather.controller';
 import { WeatherProvider, WeatherService } from './weather.service';
 import { ObservationsController } from './observations.controller';
-@Module({imports:[AuthModule],providers:[ScopeService,WeatherProvider,WeatherService],controllers:[LocationController,WeatherController,ObservationsController],exports:[ScopeService]})
+import { NotificationsModule } from '../notifications.module';
+import { RiskController } from './risk.controller';
+import { RiskService } from './risk.service';
+@Module({imports:[AuthModule,NotificationsModule],providers:[ScopeService,WeatherProvider,WeatherService,RiskService],controllers:[LocationController,WeatherController,ObservationsController,RiskController],exports:[ScopeService]})
 export class FieldModule {}

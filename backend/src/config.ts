@@ -5,7 +5,9 @@ const schema = z.object({
   DATABASE_URL: z.url().startsWith('postgresql://'),
   JWT_ACCESS_SECRET: z.string().min(32),
   FRONTEND_URL: z.url(),
+  FRONTEND_TUNNEL_URL: z.url().startsWith('https://').transform(value => new URL(value).origin).optional(),
 });
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) throw new Error(`Invalid environment fields: ${parsed.error.issues.map(i => i.path.join('.')).join(', ')}`);
 export const config = parsed.data;
+export const frontendOrigins = [config.FRONTEND_URL, ...(config.FRONTEND_TUNNEL_URL ? [config.FRONTEND_TUNNEL_URL] : [])];

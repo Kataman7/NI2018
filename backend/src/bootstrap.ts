@@ -7,7 +7,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from './app.module';
-import { config } from './config';
+import { frontendOrigins } from './config';
 import { EnvelopeInterceptor, SafeExceptionFilter } from './common/http';
 export async function createApp() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
@@ -19,7 +19,7 @@ export async function createApp() {
     res.on('finish', () => console.log(JSON.stringify({ requestId: req.requestId, method: req.method, status: res.statusCode, durationMs: Date.now() - started })));
     next();
   });
-  app.enableCors({ origin: config.FRONTEND_URL, credentials: true });
+  app.enableCors({ origin: frontendOrigins, credentials: true });
   app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true, forbidUnknownValues: true }));
   app.useGlobalFilters(new SafeExceptionFilter());

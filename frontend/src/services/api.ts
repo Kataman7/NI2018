@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useSession, type AuthResult } from './session';
-const origin = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : 'http://localhost:3000');
+import { apiOrigin as origin } from './endpoints';
 export const api = axios.create({ baseURL: origin + '/api/v1', withCredentials: true, timeout: 10000, headers: { 'Content-Type': 'application/json' } });
 export const authApi = axios.create({ baseURL: origin + '/api/v1/auth', withCredentials: true, timeout: 10000, headers: { 'Content-Type': 'application/json' } });
 let refreshPromise: Promise<AuthResult> | null = null;

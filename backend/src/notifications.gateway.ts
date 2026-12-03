@@ -3,11 +3,19 @@ import { WebSocketGateway, WebSocketServer, OnGatewayConnection } from '@nestjs/
 import { Server, Socket } from 'socket.io';
 import { AuthService } from './auth.service';
 import { PrismaService } from './prisma.service';
-import { config } from './config';
+import { frontendOrigins } from './config';
+import type { IncomingMessage } from 'node:http';
 import { Principal } from './common/http';
 import {randomUUID} from 'node:crypto';
 @Injectable()
-@WebSocketGateway({ cors: { origin: config.FRONTEND_URL, credentials: true }, maxHttpBufferSize: 16384 })
+@WebSocketGateway({
+  cors: { origin: frontendOrigins, credentials: true },
+  allowRequest: (request: IncomingMessage, done: (error: string | null, accepted: boolean) => void) => {
+    const origin = request.headers.origin;
+    done(null, origin === undefined || frontendOrigins.includes(origin));
+  },
+  maxHttpBufferSize: 16384,
+})
 export class NotificationsGateway implements OnGatewayConnection, OnModuleInit, OnModuleDestroy {
   @WebSocketServer() server!: Server;
   private timer?: ReturnType<typeof setInterval>;

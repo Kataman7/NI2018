@@ -2,7 +2,7 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Injectable, NestI
 import type { Request, Response } from 'express';
 import { map } from 'rxjs/operators';
 import { randomUUID } from 'node:crypto';
-import { config } from '../config';
+import { frontendOrigins } from '../config';
 export type Principal = { userId: string; sessionId: string; role: 'EXPLORER' | 'COMMAND_CENTER' | 'ADMIN'; explorerId: string | null };
 export type AuthRequest = Request & { principal: Principal; requestId: string };
 @Catch()
@@ -21,5 +21,5 @@ export class EnvelopeInterceptor implements NestInterceptor {
   intercept(_context: ExecutionContext, next: CallHandler) { return next.handle().pipe(map(data => ({ data }))); }
 }
 export function requireBrowserOrigin(req: Request) {
-  if (req.get('origin') !== config.FRONTEND_URL || !req.is('application/json')) throw new BadRequestException('A JSON request from the configured frontend origin is required.');
+  if (!frontendOrigins.includes(req.get('origin') ?? '') || !req.is('application/json')) throw new BadRequestException('A JSON request from a configured frontend origin is required.');
 }

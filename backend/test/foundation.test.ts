@@ -8,6 +8,9 @@ import { io, type Socket } from 'socket.io-client';
 
 test('isolated foundation authorization, sessions, delivery and integrity', async t => {
   const original = process.env.DATABASE_URL!;
+  const originalTunnel = process.env.FRONTEND_TUNNEL_URL;
+  const tunnelOrigin = 'https://frontend.tunnel.test';
+  process.env.FRONTEND_TUNNEL_URL = tunnelOrigin;
   const name = 'explorer_test_' + randomUUID().replaceAll('-', '');
   const admin = new Client({ connectionString: original }); await admin.connect();
   await admin.query(`CREATE DATABASE "${name}"`);
@@ -40,6 +43,21 @@ test('isolated foundation authorization, sessions, delivery and integrity', asyn
       assert.equal(r.status, 400); assert.ok(r.body.requestId); assert.equal(await db.user.count({ where: { email: 'bad@test.invalid' } }), 0);
       assert.equal((await api.post('/api/v1/auth/login').set('Origin','https://evil.invalid').send({ email: a.user.email, password })).status,400);
       assert.equal((await api.post('/api/v1/auth/login').set('Origin',origin).send({ email: a.user.email, password: 'wrong-password-123' })).status,401);
+    });
+    await t.test('HTTPS tunnel permits secure sessions and rejects unrelated browser origins', async () => {
+      const login = await api.post('/api/v1/auth/login').set('Origin', tunnelOrigin).send({ email: a.user.email, password });
+      assert.equal(login.status, 200);
+      assert.equal(login.headers['access-control-allow-origin'], tunnelOrigin);
+      assert.equal(login.headers['access-control-allow-credentials'], 'true');
+      const [cookie] = login.headers['set-cookie'] as unknown as string[];
+      assert.match(cookie!, /; Secure(?:;|$)/i);
+      assert.match(cookie!, /; SameSite=Strict(?:;|$)/i);
+      const denied = await api.options('/api/v1/auth/login')
+        .set('Origin', 'https://unrelated.invalid').set('Access-Control-Request-Method', 'POST');
+      assert.equal(denied.headers['access-control-allow-origin'], undefined);
+      await api.get('/socket.io/?EIO=4&transport=polling').set('Origin', tunnelOrigin).expect(200);
+      await api.get('/socket.io/?EIO=4&transport=polling').set('Origin', 'https://unrelated.invalid').expect(403);
+      await api.post('/api/v1/auth/logout').set('Origin', tunnelOrigin).set('Cookie', cookie!.split(';')[0]!).send({}).expect(200);
     });
     let assignmentId: string;
     await t.test('owner/operator/admin scope and assignment revocation', async () => {
@@ -100,5 +118,7 @@ test('isolated foundation authorization, sessions, delivery and integrity', asyn
     // Only the random database created by this test may be dropped.
     assert.match(name,/^explorer_test_[0-9a-f]{32}$/);
     await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`);await admin.end();process.env.DATABASE_URL=original;
+    if (originalTunnel === undefined) delete process.env.FRONTEND_TUNNEL_URL;
+    else process.env.FRONTEND_TUNNEL_URL = originalTunnel;
   }
 });

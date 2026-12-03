@@ -12,7 +12,12 @@ import { LoginDto, RegisterDto, UserUpdateDto, ProfileUpdateDto, AdminUserUpdate
 import { AuthRequest, requireBrowserOrigin } from './common/http';
 import { config } from './config';
 const cookie = 'explorer_refresh';
-const cookieOptions = { httpOnly: true, secure: config.NODE_ENV === 'production', sameSite: 'strict' as const, path: '/api/v1/auth' };
+const cookieOptions = (req: AuthRequest) => ({
+  httpOnly: true,
+  secure: config.NODE_ENV === 'production' || (req.get('origin')?.startsWith('https://') ?? false),
+  sameSite: 'strict' as const,
+  path: '/api/v1/auth',
+});
 const page = (limit?: string) => { const n = limit === undefined ? 25 : Number(limit); if (!Number.isInteger(n) || n < 1 || n > 100) throw new BadRequestException('Limit must be 1-100.'); return n; };
 const cursorArgs = (cursor?: string): { cursor?: {id: string}; skip?: number } => { if (!cursor) return {}; if (!/^[0-9a-f-]{36}$/i.test(cursor)) throw new BadRequestException('Invalid cursor.'); return { cursor: { id: cursor }, skip: 1 }; };
 @ApiTags('system')
@@ -26,24 +31,24 @@ export class HealthController {
 @Controller('auth')
 export class AuthController {
   constructor(private auth: AuthService, private gateway: NotificationsGateway, private db: PrismaService) {}
-  private reply(result: Awaited<ReturnType<AuthService['login']>>, res: Response) {
-    res.cookie(cookie, result.raw, { ...cookieOptions, expires: result.expiresAt });
+  private reply(result: Awaited<ReturnType<AuthService['login']>>, req: AuthRequest, res: Response) {
+    res.cookie(cookie, result.raw, { ...cookieOptions(req), expires: result.expiresAt });
     return { accessToken: result.accessToken, expiresIn: result.expiresIn, user: result.user };
   }
   @Post('register') @Throttle({default:{limit:10,ttl:60000}}) @ApiCreatedResponse({ type: AuthView }) @ApiBody({ type: RegisterDto })
-  async register(@Body() dto: RegisterDto, @Req() req: AuthRequest, @Res({ passthrough: true }) res: Response) { requireBrowserOrigin(req); return this.reply(await this.auth.register(dto), res); }
+  async register(@Body() dto: RegisterDto, @Req() req: AuthRequest, @Res({ passthrough: true }) res: Response) { requireBrowserOrigin(req); return this.reply(await this.auth.register(dto), req, res); }
   @Post('login') @Throttle({default:{limit:10,ttl:60000}}) @HttpCode(200) @ApiOkResponse({ type: AuthView }) @ApiBody({ type: LoginDto })
-  async login(@Body() dto: LoginDto, @Req() req: AuthRequest, @Res({ passthrough: true }) res: Response) { requireBrowserOrigin(req); return this.reply(await this.auth.login(dto), res); }
+  async login(@Body() dto: LoginDto, @Req() req: AuthRequest, @Res({ passthrough: true }) res: Response) { requireBrowserOrigin(req); return this.reply(await this.auth.login(dto), req, res); }
   @Post('refresh') @HttpCode(200) @ApiOkResponse({ type: AuthView })
   async refresh(@Req() req: AuthRequest, @Res({ passthrough: true }) res: Response) {
     requireBrowserOrigin(req);
-    try { return this.reply(await this.auth.refresh((req.cookies as Record<string,string>)[cookie]), res); }
-    catch (e) { res.clearCookie(cookie, cookieOptions); throw e; }
+    try { return this.reply(await this.auth.refresh((req.cookies as Record<string,string>)[cookie]), req, res); }
+    catch (e) { res.clearCookie(cookie, cookieOptions(req)); throw e; }
     finally { await this.gateway.revalidate(); }
   }
   @Post('logout') @HttpCode(200)
   async logout(@Req() req: AuthRequest, @Res({ passthrough: true }) res: Response) {
-    requireBrowserOrigin(req); const result = await this.auth.logout((req.cookies as Record<string,string>)[cookie]); res.clearCookie(cookie, cookieOptions); await this.gateway.revalidate(); return result;
+    requireBrowserOrigin(req); const result = await this.auth.logout((req.cookies as Record<string,string>)[cookie]); res.clearCookie(cookie, cookieOptions(req)); await this.gateway.revalidate(); return result;
   }
   @Get('me') @UseGuards(AuthGuard) @ApiBearerAuth() @ApiOkResponse({ type: UserView })
   async me(@Req() req: AuthRequest) { return publicUser(await this.db.user.findUniqueOrThrow({ where: { id: req.principal.userId }, include: { profile: true } })); }

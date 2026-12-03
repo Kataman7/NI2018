@@ -1,6 +1,6 @@
 # Explorer Assist project state
 
-Updated: 2026-12-03. Current phase: DOCUMENTATION ONLY.
+Updated: 2026-12-03. Current phase: phases 1-3 IMPLEMENTATION AUTHORIZED.
 
 ## Completed
 
@@ -20,7 +20,15 @@ Updated: 2026-12-03. Current phase: DOCUMENTATION ONLY.
 - Updated AGENTS, docs index, requirements, implementation plan, UX, testing and this state record. No contracts implemented, migrations created, package installations, service commands or application tests executed.
 - Documentation checks passed: 27 Markdown files inspected, 113 relative links resolved, balanced code fences, ten complete phase documents, all 37 unique source task rows and exactly Steps 0-21 mapped. Workspace inventory contains Markdown only outside .git. Commands used bundled Python/pypdf, pdftoppm, view_image, rg and git status; text/image intermediates are outside the workspace in the system temp directory. No application checks were run because implementation is not authorized or present.
 
-## Not started
+## Implementation progress (2026-12-03)
+
+- Step 0 completed: exact compatible dependencies and foundational API/auth/retention decisions recorded in DEPENDENCIES and DECISIONS.
+- Step 1 completed: three generated design references inspected with view_image; agent-selected working reference and extracted system recorded in docs/design/SPEC.md. User requires shadcn/ui.
+- Steps 2-4: Compose PostgreSQL running and migration applied; backend builds. Detailed persistence/seed/isolated checks are being completed before marking phase 2 done.
+- Steps 5-6: identity, assignment/profile scope and notification gateway implemented; isolated integration suite passed 7 tests including refresh replay and HTTP/socket revocation. Feature commits and frontend work in progress.
+- User requires a separate commit per completed feature; recorded in AGENTS.md.
+
+## Original planning baseline (historical; superseded by implementation progress)
 
 All implementation plan Steps 0-21, including B1-B14, F1-F14, adapted D1-D4 and X1-X5 implementation tasks. No frontend/backend code, package install, lockfile, Compose YAML, Dockerfile, schema, migration, generated concept, running service, application test or deployment exists.
 

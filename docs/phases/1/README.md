@@ -1,6 +1,6 @@
 # Phase 1: Decisions and accepted design
 
-Status: **NOT STARTED**. Future Steps 0-1; F2 preparation. Idea pp. 14-22, 72-74. [Phase index](../README.md).
+Status: **COMPLETE** (2026-12-03). Future Steps 0-1; F2 preparation. Idea pp. 14-22, 72-74. [Phase index](../README.md).
 
 ## Entry gate and inputs
 
@@ -15,10 +15,10 @@ Future coding/design authorization is required. Read root AGENTS.md and project 
 
 ## Observable completion
 
-- [ ] Exact compatibility decisions have official evidence; no contradictory peer/runtime requirements.
-- [ ] Every primary workflow and critical state has a concept or explicit state specification.
-- [ ] Accepted concept paths/copy are recorded; extracted rules are sufficient for implementation.
-- [ ] Remaining feature decisions have an owner/gate; no invented provider or risk claims.
+- [x] Exact compatibility decisions have official evidence; no contradictory peer/runtime requirements.
+- [x] Every primary workflow and critical state has a concept or explicit state specification.
+- [x] Accepted concept paths/copy are recorded; extracted rules are sufficient for implementation.
+- [x] Remaining feature decisions have an owner/gate; no invented provider or risk claims.
 
 ## Handoff
 

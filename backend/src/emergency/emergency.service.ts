@@ -135,4 +135,3 @@ export class EmergencyService implements OnModuleInit, OnModuleDestroy {
     }finally{this.ticking=false;}
   }
 }
-

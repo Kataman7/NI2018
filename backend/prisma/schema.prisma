@@ -138,6 +138,7 @@ model ExplorerProfile {
   robots           Robot[]
   destinations     Destination[]
   weatherFetch     WeatherFetchState?
+  inactivityEpisode InactivityEpisode?
 }
 
 model RefreshSession {
@@ -422,6 +423,7 @@ model Resource {
   id              String                @id @default(uuid()) @db.Uuid
   explorerId      String                @db.Uuid
   explorer        ExplorerProfile       @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  lowStockPercent Int @default(20)
   type            String
   currentQuantity Decimal               @db.Decimal(14, 4)
   capacity        Decimal               @db.Decimal(14, 4)
@@ -431,6 +433,7 @@ model Resource {
   consumptions    ResourceConsumption[]
 
   @@index([explorerId])
+  @@unique([explorerId, type])
 }
 
 model ResourceConsumption {
@@ -444,6 +447,7 @@ model ResourceConsumption {
   idempotencyKey String
 
   @@unique([resourceId, idempotencyKey])
+  @@index([resourceId, recordedAt])
 }
 
 model Robot {
@@ -515,4 +519,13 @@ model AuditLog {
   createdAt  DateTime @default(now())
 
   @@index([createdAt, id])
+}
+
+model InactivityEpisode {
+  explorerId String @id @db.Uuid
+  explorer ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  baselineAt DateTime
+  openedAt DateTime
+  escalatedAt DateTime?
+  recoveredAt DateTime?
 }

@@ -25,6 +25,6 @@ export class RiskController {
    this.db.healthRecord.findFirst({where:{explorerId},orderBy:[{recordedAt:'desc'},{id:'desc'}]}),
    this.db.explorerActivity.findFirst({where:{explorerId},orderBy:[{recordedAt:'desc'},{id:'desc'}]}),this.risk.current(explorerId)
   ]);
-  return {position:{location,freshness:freshness(location?.recordedAt,900000)},weather,health,healthFreshness:freshness(health?.recordedAt,7200000),activity,risk,unavailable:['tasks','readiness','resources','robots'],sosAvailable:req.principal.role==='EXPLORER',asOf:new Date()};
+  return {position:{location,freshness:freshness(location?.recordedAt,900000)},weather,health,healthFreshness:freshness(health?.recordedAt,7200000),activity,risk,unavailable:[],sosAvailable:req.principal.role==='EXPLORER',asOf:new Date()};
  }
 }

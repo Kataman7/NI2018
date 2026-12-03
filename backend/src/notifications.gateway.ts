@@ -23,6 +23,7 @@ export class NotificationsGateway implements OnGatewayConnection, OnModuleInit, 
       socket.data.principal = principal;
       socket.use((_packet, next) => { void this.auth.authenticate(token).then(() => next()).catch(() => { socket.disconnect(true); next(new Error('Session expired')); }); });
       await this.rooms(socket, principal);
+      socket.data.ready = true;
       socket.emit('session.ready', { userId: principal.userId });
     } catch { socket.disconnect(true); }
   }
@@ -33,8 +34,10 @@ export class NotificationsGateway implements OnGatewayConnection, OnModuleInit, 
       const assignments = await this.db.explorerAssignment.findMany({ where: { operatorId: p.userId, revokedAt: null }, select: { explorerId: true } });
       for (const a of assignments) rooms.add(`explorer:${a.explorerId}`);
     }
+    const changed = [...socket.rooms].some(room => !rooms.has(room)) || [...rooms].some(room => !socket.rooms.has(room));
     for (const room of socket.rooms) if (!rooms.has(room)) await socket.leave(room);
     for (const room of rooms) await socket.join(room);
+    if (changed && socket.data.ready === true && p.role === 'COMMAND_CENTER') socket.emit('access.changed');
   }
   async revalidate() {
     if (!this.server) return;

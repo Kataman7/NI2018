@@ -805,6 +805,134 @@ export interface paths {
         patch: operations["DepartureController_updateItem"];
         trace?: never;
     };
+    "/api/v1/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SuppliesController_list"];
+        put?: never;
+        post: operations["SuppliesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/resources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["SuppliesController_update"];
+        trace?: never;
+    };
+    "/api/v1/resources/{id}/consumptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SuppliesController_history"];
+        put?: never;
+        post: operations["SuppliesController_consume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/robots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SuppliesController_robots"];
+        put?: never;
+        post: operations["SuppliesController_robot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/robots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["SuppliesController_updateRobot"];
+        trace?: never;
+    };
+    "/api/v1/robots/{id}/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SuppliesController_simulate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/explorers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonitoringController_explorers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonitoringController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -855,12 +983,55 @@ export interface components {
             emergencyContact?: string;
             medicalNotes?: string;
         };
+        ProfileId: {
+            id: string;
+        };
+        AdminAccount: {
+            id: string;
+            email: string;
+            firstName: string;
+            lastName: string;
+            /** @enum {string} */
+            role: "EXPLORER" | "COMMAND_CENTER" | "ADMIN";
+            isActive: boolean;
+            profile: components["schemas"]["ProfileId"] | null;
+        };
+        AdminAccounts: {
+            items: components["schemas"]["AdminAccount"][];
+            nextCursor: string | null;
+        };
         AdminUserUpdateDto: {
             isActive?: boolean;
+        };
+        AdminAssignment: {
+            id: string;
+            operatorId: string;
+            explorerId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            revokedAt: string | null;
+        };
+        AdminAssignments: {
+            items: components["schemas"]["AdminAssignment"][];
+            nextCursor: string | null;
         };
         AssignmentDto: {
             operatorId: string;
             explorerId: string;
+        };
+        AuditRow: {
+            id: string;
+            userId: string | null;
+            action: string;
+            entityType: string;
+            entityId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AuditPage: {
+            items: components["schemas"]["AuditRow"][];
+            nextCursor: string | null;
         };
         NotificationView: {
             id: string;
@@ -1340,6 +1511,110 @@ export interface components {
             connectorVerified?: boolean;
             quantity?: number;
         };
+        SupplyView: {
+            id: string;
+            type: string;
+            unit: string;
+            currentQuantity: number;
+            capacity: number;
+            lowStockPercent: number;
+            low: boolean;
+            source: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SupplyDto: {
+            currentQuantity: number;
+            capacity: number;
+            /** @default 20 */
+            lowStockPercent: number;
+            /** @enum {string} */
+            type: "WATER" | "FOOD" | "ENERGY";
+            /** @enum {string} */
+            unit: "L" | "portion" | "Wh";
+        };
+        SupplyPatch: {
+            currentQuantity?: number;
+            capacity?: number;
+            /** @default 20 */
+            lowStockPercent: number;
+        };
+        ConsumeDto: {
+            /** Format: uuid */
+            key: string;
+            amount: number;
+            /** @enum {string} */
+            unit: "L" | "portion" | "Wh";
+        };
+        ConsumptionView: {
+            id: string;
+            amount: number;
+            unit: string;
+            source: string;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        ConsumptionPage: {
+            items: components["schemas"]["ConsumptionView"][];
+            nextCursor: string | null;
+        };
+        RobotView: {
+            name: string;
+            /** @enum {string} */
+            status: "UNKNOWN" | "READY" | "IN_USE" | "OFFLINE" | "MAINTENANCE";
+            batteryLevel?: number | null;
+            latitude?: number | null;
+            longitude?: number | null;
+            /** @enum {string} */
+            source: "MANUAL" | "SIMULATED";
+            id: string;
+            /** Format: date-time */
+            lastUpdatedAt: string;
+        };
+        RobotPage: {
+            items: components["schemas"]["RobotView"][];
+            nextCursor: string | null;
+        };
+        RobotDto: {
+            name: string;
+            /** @enum {string} */
+            status: "UNKNOWN" | "READY" | "IN_USE" | "OFFLINE" | "MAINTENANCE";
+            batteryLevel?: number | null;
+            latitude?: number | null;
+            longitude?: number | null;
+            /** @enum {string} */
+            source: "MANUAL" | "SIMULATED";
+        };
+        RobotPatch: {
+            name?: string;
+            /** @enum {string} */
+            status?: "UNKNOWN" | "READY" | "IN_USE" | "OFFLINE" | "MAINTENANCE";
+            batteryLevel?: number | null;
+            latitude?: number | null;
+            longitude?: number | null;
+            /** @enum {string} */
+            source?: "MANUAL" | "SIMULATED";
+        };
+        ExplorerSummary: {
+            id: string;
+            firstName: string;
+            lastName: string;
+            expeditionName: string | null;
+            /** Format: date-time */
+            lastReportAt: string | null;
+            missingReport: boolean;
+        };
+        ExplorerPage: {
+            items: components["schemas"]["ExplorerSummary"][];
+            nextCursor: string | null;
+        };
+        WorkOverview: {
+            nextTask: components["schemas"]["TaskView"] | null;
+            readiness: components["schemas"]["ReadinessView"] | null;
+            supplies: components["schemas"]["SupplyView"][];
+            robots: components["schemas"]["RobotView"][];
+            activeIncidents: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1623,7 +1898,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminAccounts"];
+                    };
+                };
             };
         };
     };
@@ -1666,7 +1945,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminAssignments"];
+                    };
+                };
             };
         };
     };
@@ -1687,7 +1970,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminAssignment"];
+                    };
+                };
             };
         };
     };
@@ -1726,7 +2013,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AuditPage"];
+                    };
+                };
             };
         };
     };
@@ -2907,6 +3198,281 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["TripView"];
+                    };
+                };
+            };
+        };
+    };
+    SuppliesController_list: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SupplyView"][];
+                    };
+                };
+            };
+        };
+    };
+    SuppliesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SupplyView"];
+                    };
+                };
+            };
+        };
+    };
+    SuppliesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SupplyView"];
+                    };
+                };
+            };
+        };
+    };
+    SuppliesController_history: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConsumptionPage"];
+                    };
+                };
+            };
+        };
+    };
+    SuppliesController_consume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsumeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConsumptionView"];
+                    };
+                };
+            };
+        };
+    };
+    SuppliesController_robots: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RobotPage"];
+                    };
+                };
+            };
+        };
+    };
+    SuppliesController_robot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RobotDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RobotView"];
+                    };
+                };
+            };
+        };
+    };
+    SuppliesController_updateRobot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RobotPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RobotView"];
+                    };
+                };
+            };
+        };
+    };
+    SuppliesController_simulate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RobotView"];
+                    };
+                };
+            };
+        };
+    };
+    MonitoringController_explorers: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ExplorerPage"];
+                    };
+                };
+            };
+        };
+    };
+    MonitoringController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkOverview"];
                     };
                 };
             };

@@ -1,3 +1,5 @@
+import {lockExplorer} from './field/scope.service';
+import {AdminAccounts,AdminAssignment,AdminAssignments,AuditPage} from './work/admin.dto';
 import { Controller, Get, Post, Patch, Delete, Body, Req, Res, UseGuards, Param, ParseUUIDPipe, Query, ForbiddenException, NotFoundException, ConflictException, ServiceUnavailableException, BadRequestException, HttpCode } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiOperation, ApiBody } from '@nestjs/swagger';
 import type { Response } from 'express';
@@ -69,7 +71,7 @@ export class ProfilesController {
 export class AdminController {
   constructor(private db: PrismaService, private gateway: NotificationsGateway) {}
   private admin(req: AuthRequest) { if (req.principal.role !== 'ADMIN') throw new ForbiddenException(); }
-  @Get('users') async users(@Req() req: AuthRequest, @Query('limit') limit?: string, @Query('cursor') cursor?: string) {
+  @Get('users') @ApiOkResponse({type:AdminAccounts}) async users(@Req() req: AuthRequest, @Query('limit') limit?: string, @Query('cursor') cursor?: string) {
     this.admin(req); const take = page(limit);
     return this.db.$transaction(async tx => { const rows = await tx.user.findMany({ take, ...cursorArgs(cursor), orderBy: { id: 'asc' }, select: { id: true, email: true, firstName: true, lastName: true, role: true, isActive: true, profile: { select: { id: true } } } }); await tx.auditLog.create({ data: { userId: req.principal.userId, action: 'users.list', entityType: 'User' } }); return { items: rows, nextCursor: rows.length === take ? rows.at(-1)?.id : null }; });
   }
@@ -79,21 +81,24 @@ export class AdminController {
     const result = await this.db.$transaction(async tx => { const user = await tx.user.findUnique({ where: { id } }); if (!user) throw new NotFoundException(); const updated = await tx.user.update({ where: { id }, data: dto, include: { profile: true } }); if (dto.isActive === false) await tx.refreshSession.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } }); await tx.auditLog.create({ data: { userId: req.principal.userId, action: 'user.updated', entityType: 'User', entityId: id, metadata: { isActive: updated.isActive } } }); return { ...publicUser(updated), isActive: updated.isActive }; });
     await this.gateway.revalidate(); return result;
   }
-  @Get('assignments') async assignments(@Req() req: AuthRequest, @Query('limit') limit?: string, @Query('cursor') cursor?: string) { this.admin(req); const take = page(limit); const items = await this.db.explorerAssignment.findMany({ where: { revokedAt: null }, take, ...cursorArgs(cursor), orderBy: { id: 'asc' } }); return { items, nextCursor: items.length === take ? items.at(-1)?.id : null }; }
-  @Post('assignments') @ApiBody({ type: AssignmentDto })
+  @Get('assignments') @ApiOkResponse({type:AdminAssignments}) async assignments(@Req() req: AuthRequest, @Query('limit') limit?: string, @Query('cursor') cursor?: string) { this.admin(req); const take = page(limit); const items = await this.db.explorerAssignment.findMany({ where: { revokedAt: null }, take, ...cursorArgs(cursor), orderBy: { id: 'asc' } }); return { items, nextCursor: items.length === take ? items.at(-1)?.id : null }; }
+  @Post('assignments') @ApiCreatedResponse({type:AdminAssignment}) @ApiBody({ type: AssignmentDto })
   async assign(@Req() req: AuthRequest, @Body() dto: AssignmentDto) {
     this.admin(req);
     const result = await this.db.$transaction(async tx => {
+      await lockExplorer(tx, dto.explorerId);
       const operator = await tx.user.findUnique({ where: { id: dto.operatorId } }); const explorer = await tx.explorerProfile.findUnique({ where: { id: dto.explorerId }, include: { user: true } });
       if (!operator?.isActive || operator.role !== 'COMMAND_CENTER' || !explorer?.user.isActive || explorer.user.role !== 'EXPLORER') throw new BadRequestException('Active operator and explorer required.');
       if (await tx.explorerAssignment.findFirst({ where: { ...dto, revokedAt: null } })) throw new ConflictException('Assignment already active.');
+      const prior = await tx.explorerAssignment.findFirst({ where: { ...dto, revokedAt: null } });
+      if (prior) return prior;
       const a = await tx.explorerAssignment.create({ data: dto }); await tx.auditLog.create({ data: { userId: req.principal.userId, action: 'assignment.created', entityType: 'ExplorerAssignment', entityId: a.id } }); return a;
     }); await this.gateway.revalidate(); return result;
   }
   @Delete('assignments/:id') async revoke(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
     this.admin(req); const a = await this.db.$transaction(async tx => { const found = await tx.explorerAssignment.findUnique({ where: { id } }); if (!found) throw new NotFoundException(); const updated = await tx.explorerAssignment.update({ where: { id }, data: { revokedAt: new Date() } }); await tx.auditLog.create({ data: { userId: req.principal.userId, action: 'assignment.revoked', entityType: 'ExplorerAssignment', entityId: id } }); return updated; }); await this.gateway.revalidate(); return a;
   }
-  @Get('audit-logs') async logs(@Req() req: AuthRequest, @Query('limit') limit?: string, @Query('cursor') cursor?: string) { this.admin(req); const take = page(limit); return this.db.$transaction(async tx => { await tx.auditLog.create({ data: { userId: req.principal.userId, action: 'audit.read', entityType: 'AuditLog' } }); const items = await tx.auditLog.findMany({ take, ...cursorArgs(cursor), orderBy: { id: 'asc' } }); return { items, nextCursor: items.length === take ? items.at(-1)?.id : null }; }); }
+  @Get('audit-logs') @ApiOkResponse({type:AuditPage}) async logs(@Req() req: AuthRequest, @Query('limit') limit?: string, @Query('cursor') cursor?: string) { this.admin(req); const take = page(limit); return this.db.$transaction(async tx => { await tx.auditLog.create({ data: { userId: req.principal.userId, action: 'audit.read', entityType: 'AuditLog' } }); const items = await tx.auditLog.findMany({ take, ...cursorArgs(cursor), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }); return { items, nextCursor: items.length === take ? items.at(-1)?.id : null }; }); }
 }
 @ApiTags('notifications') @ApiBearerAuth() @UseGuards(AuthGuard)
 @Controller('notifications')

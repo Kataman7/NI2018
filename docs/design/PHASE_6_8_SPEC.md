@@ -1,0 +1,7 @@
+# Operations design reference
+
+Use the agent-selected [phase 6–8 concept](phases-6-8.png) with the existing dark Inter/shadcn tokens and Compass brand. The image is illustrative. Use real dated values, actual roles and truthful missing states. Retain the existing 220px shell and Sheet navigation. Use a main title plus primary action, ordered rows with compact metadata, green actions, and red readiness blockers.
+
+Tasks lists upcoming and completed work with recurrence and due time. Departure puts readiness results ahead of checklist work, then shows trip parameters and equipment verification. Supplies shows stock and units. Virtual robots shows provenance and editable records. Command Center uses assigned explorer selection beside dated details and a link to incidents. Administration uses separate user, assignment and audit groups. On phones, stack actions and rows. Keep minimum control targets consistent with existing forms. Use headings and shadcn Card, Field, Button, Badge, Alert and Dialog where applicable.
+
+Use the allowed visible terms Tasks, New task, Complete, Edit, Departure, Departure readiness, Check readiness, Blocked, Supplies, Add supply, Virtual robots, Command Center, Assigned explorers, View incidents, Administration, Users, Assignments and Audit history. Show policy and access copy where needed. Omit generated simulated example numbers, role names, device controls and generated version labels. Real virtual robot records have a source badge and no movement actions.

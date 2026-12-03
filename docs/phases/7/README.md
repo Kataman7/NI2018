@@ -1,6 +1,6 @@
 # Phase 7: Resources, virtual robots and Command Center
 
-Status: **NOT STARTED**. Future Steps 16-17; B12-B13/F11/F13. Idea pp. 40-41, 51-53. [Phase index](../README.md).
+Status: **IMPLEMENTED AND LOCALLY VERIFIED**. Steps 16-17; B12-B13/F11/F13. Idea pp. 40-41, 51-53. [Phase index](../README.md).
 
 ## Entry gate and inputs
 
@@ -14,7 +14,11 @@ Phases 3-6 in default sequence; monitoring specifically needs location, activity
 4. Decide last-report meaning, inactivity interval, suppression/recovery and internal escalation policy. Implement scheduled checks with durable deduplication and explicit recipient rules. Inactivity means missing reports; browser interaction does not establish consciousness or walking performance.
 5. Deliver monitoring module/frontend Command Center, scoped DTO/events, versioned resource/inactivity rules and any required reviewed migration/contract updates.
 
-## Observable completion
+## Recorded outcome
+
+Stock contention, idempotency, threshold notifications, scope, and inactivity recovery/escalation passed isolated checks. IAB verified supplies, virtual simulation and assigned SOS. See [verification](../../VERIFICATION.md).
+
+## Original acceptance checklist
 
 - [ ] Concurrent consumption cannot make stock negative or lose history; unit/capacity validation and low-stock deduplication work.
 - [ ] Insufficient or unknown provisions block affected readiness; stock changes cannot leave a falsely current ready state.

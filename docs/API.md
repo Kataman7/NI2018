@@ -44,11 +44,22 @@ Planned events from the idea: emergency.created, emergency.acknowledged, emergen
 Shared envelope: eventId, eventType, occurredAt, entityId, explorerId when applicable, and a minimal typed payload. Authenticate the connection; authorize rooms server-side; avoid sensitive payload broadcast. After reconnect, refresh authorized snapshots/notifications. Invalidate/refetch TanStack Query entries; never independently recompute risk. The authenticated gateway emits minimal field invalidations and persisted recipient notification events. Lifecycle updates are exposed through authenticated reads and recipient notifications. Reconnect refreshes authorized queries.
 
 
-## Implemented in phases 4–5
+## Implemented in phases 4â€“5
 
-- Locations and destinations use existing tables. Reads accept an optional explorerId and enforce owner, active assignment or ADMIN scope. History routes support limit 1–100 and a nextCursor. Explorer writes use their own profile and explicit provenance.
+- Locations and destinations use existing tables. Reads accept an optional explorerId and enforce owner, active assignment or ADMIN scope. History routes support limit 1â€“100 and a nextCursor. Explorer writes use their own profile and explicit provenance.
 - GET /weather/current and /weather/forecast return cached data and last attempt status. POST /weather/refresh starts a bounded refresh for the authenticated explorer. Forecast issuedAt is retrieval time and validAt is the model forecast hour.
 - Health records, activity and environmental reports accept validated observations. GET /risk/current and /risk/history expose backend assessments. POST /risk/recalculate evaluates the explorer's snapshot. GET /dashboard/overview aggregates the current observations with timestamps and availability flags.
 - POST /emergencies takes a UUID key and optional message. GET /emergencies/by-key/:key reconciles an uncertain response. List returns scoped summaries, and incident detail includes immutable submission context and transition history. PATCH acknowledge accepts no body fields. PATCH resolve and cancel accept a reason. Internal escalation uses durable due times and stops when the incident leaves ACTIVE.
 
 See [phase decisions](PHASE_4_5_DECISIONS.md) for policies and provider links.
+
+
+## Implemented in phases 6 through 8
+
+- Tasks use /tasks, /tasks/:id/occurrences and an explicit occurrence completion action. Schedule edits preserve completed rows.
+- Equipment and departure use /equipment and /checklists. Evaluation returns current server blockers, rule version, checked percentage and provisions.
+- /resources records stock, and /resources/:id/consumptions takes an idempotency key and exact unit. /robots includes an explicit simulation endpoint for virtual records.
+- /monitoring/explorers is restricted to staff and uses active operator assignments. Detail reads use the existing scoped field routes. /work/overview aggregates an explorer's current work and active SOS count.
+- Admin routes expose paged account, assignment and audit records. A socket assignment change clears visible selected details and refetches authorized server state. Browser alerts use generic account notification text when opted in.
+
+See [OpenAPI](openapi.json) for exact payloads and [operations rules](OPERATIONS_RULES.md) for scheduled behavior.

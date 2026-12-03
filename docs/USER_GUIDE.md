@@ -1,19 +1,25 @@
-# Explorer Assist user guide plan
+# Explorer Assist user guide
 
-Status: planning outline only. No application or verified user instructions exist. The idea PDF lists this guide on p. 29 and specifies explorer/operator delivery in X5, pp. 61-62. Complete and verify it in [phase 10](phases/10/README.md); do not use this outline as operating instructions.
+Start at the [local app](http://localhost:5173). Register an explorer or sign in with a provisioned operator or admin account. Your role determines which workspace opens. Use the sidebar on desktop or Open navigation on a phone. Profile contains your account details. Notifications keeps the account's persisted alerts.
 
-| Audience / chapter | Content to document after observing the application |
-| --- | --- |
-| Everyone: access | Actual URL, registration/login/logout, session expiry, role permissions and supported browsers |
-| Explorer: cockpit | Position/weather/risk/task/readiness/resource summaries; source, age, missing/stale/error and offline indicators |
-| Explorer: navigation/environment | Permission choice, last-known location/accuracy, itinerary/destinations, forecast age, map failure, manual hazard report |
-| Explorer: health/risk | Manual units/forms/history, explainable factors, missing inputs and unvalidated decision-support limits |
-| Explorer: SOS | Confirmation, pending/uncertain/persisted state, timeout reconciliation, operator acknowledgment, cancellation/resolution and offline not-submitted state |
-| Explorer: tasks/departure | Categories, due/overdue/recurrence/reminders, completion, trip duration/difficulty, quantity/battery/connector/operational verification and blockers |
-| Explorer: supplies/virtual robots | Consumption, stock alerts, virtual/simulated status and provenance; no physical control |
-| Command Center | Assigned explorer list/map/detail/history, activity age/inactivity warning, emergency acknowledgment/resolution and denied access |
-| Admin | Safe user/assignment management, disabled-user effects, settings and sensitive/admin audit; no public elevated-role signup |
-| Everyone: notifications/privacy | In-app history, optional browser permission, reconnect, sensitive data handling and help/troubleshooting |
-| Limitations | No diagnosis, consciousness verification, rescue guarantee or automatic physical sensing; external escalation and offline queue status stated accurately |
+## Explorer
 
-Use real screen names/copy and real screenshots only after browser verification. Final guide language remains a phase 1/10 decision. Validate with independent explorer/operator sessions; screenshots alone do not verify persistence, ownership or delivery. Final report is a separate phase 10 deliverable, not a completed artifact now.
+1. **Overview** shows dated position, weather, health, risk, tasks, readiness, stock, virtual robots and active incidents. Missing values stay visible as missing.
+2. **Location** accepts a browser-reported fix after consent or manual coordinates. Open the map when needed and enter destinations in order. The list and map show reference points.
+3. **Weather & hazards** refreshes the model using the last saved coordinates. It shows dated observations and forecast retrieval times, and keeps the last successful result when refresh fails. Record observed hazards with time, severity and description.
+4. **Health & activity** records optional measures and check-ins. **Risk** explains the server assessment and which observations are missing or stale.
+5. **Tasks** creates one-time, daily or weekly work. Due time is entered in local time and recurrence follows UTC. Complete an occurrence and use History for its recorded result.
+6. **Departure** creates a dated checklist with duration and difficulty. Add equipment, record operational checks and battery, link required items, and verify connector compatibility. Choose Check readiness to read current blockers. The checked percentage and readiness are separate results.
+7. **Supplies** records water, food and energy capacity and stock. Open Consumption to record use. **Virtual robots** records virtual status or runs an explicitly simulated update.
+8. **Emergencies** confirms SOS and shows the persisted result. If delivery is uncertain, use Check status or Retry same alert. An active SOS can be cancelled with a reason before acknowledgment.
+9. **Notifications** allows Mark read and optional browser alerts when supported. In-app history remains available independently.
+
+## Command Center
+
+Open your assigned explorer, then review dated location, activity, weather, health and risk. The history buttons show records within your assignment. Open View incidents, select an incident, acknowledge it, and resolve with a reason. A missing-report notice represents an elapsed reporting interval.
+
+## Administration
+
+Review active accounts under Users. Use Activate or Deactivate as needed. Under Assignments select an active operator and explorer, then Assign. Revoke assignment removes monitoring access. Review administrative actions under Audit history. Elevated accounts are provisioned locally by an authorized operator using the [setup instructions](../README.md).
+
+See [verification](VERIFICATION.md) for observed workflows. See [demo rules](OPERATIONS_RULES.md) for exact thresholds.

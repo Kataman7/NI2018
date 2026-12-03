@@ -1,6 +1,6 @@
 # Phase 10: Verified documentation and final handoff
 
-Status: **NOT STARTED**. Future Step 21; X4-X5. Idea pp. 28-29, 60-62, 64-71. [Phase index](../README.md).
+Status: **HANDOFF DOCUMENTED**. Step 21; X4-X5. Idea pp. 28-29, 60-62, 64-71. [Phase index](../README.md).
 
 ## Entry gate and inputs
 
@@ -13,7 +13,11 @@ Stable implementation and phase 9 evidence; X5 follows X4. Read [project state](
 3. Create future `docs/FINAL_REPORT.md`: problem/outcomes, architecture diagram, implemented/adapted/deferred/partial feature coverage, checks/results/skips, security/recovery findings, limitations and next inputs. Retain explicit partial vigilance coverage and external-channel/offline constraints.
 4. Walk fresh isolated setup and user instructions against the running application, including SOS -> assigned operator acknowledgment and readiness blockers. Validate links and all 37 source task statuses against evidence. Update conformity review and PROJECT_STATE to actual results.
 
-## Observable completion
+## Recorded outcome
+
+Setup, role guide, API and source crosswalk were reconciled. The final report separates local evidence from production release checks. See [verification](../../VERIFICATION.md).
+
+## Original acceptance checklist
 
 - [ ] Fresh setup follows real scripts without invented commands or destructive DB resets.
 - [ ] Routes/examples match OpenAPI, model documentation matches Prisma, and user instructions match running UI.
@@ -22,4 +26,4 @@ Stable implementation and phase 9 evidence; X5 follows X4. Read [project state](
 
 ## Handoff
 
-Report outcome, changed files, checks/results and material limitations. Record final actual state rather than marking completion from this plan. Current guide/report remains planning until this phase executes. Follow [shared execution rules](../README.md).
+Report outcome, changed files, checks/results and material limitations. Record final actual state rather than marking completion from this plan. The [final report](../../FINAL_REPORT.md) records the handoff. Follow [shared execution rules](../README.md).

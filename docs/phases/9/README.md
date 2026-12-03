@@ -1,6 +1,6 @@
 # Phase 9: System verification, CI and production recovery
 
-Status: **NOT STARTED**. Future Steps 19-20; X1-X3, D2, adapted D3-D4. Idea pp. 55-60. [Phase index](../README.md).
+Status: **LOCAL VERIFICATION COMPLETED**. Steps 19-20; X1-X3, D2, adapted D3-D4. Idea pp. 55-60. [Phase index](../README.md).
 
 ## Entry gate and inputs
 
@@ -14,7 +14,11 @@ Phase 8; production target and retention/recovery decisions before target-specif
 4. **Step 20:** choose host and prepare static frontend delivery plus host-run backend service, private Compose DB, safe secrets, HTTPS/proxy/API/WebSocket routing, SPA fallback, health/readiness, structured log rotation and error-tracking hooks. No app containerization.
 5. Decide backup retention/protection and recovery objectives. Execute backup and restore into an isolated DB; exercise reviewed migrations, compatible rollback, host restart and staging health/API/socket/HTTPS checks. Deliver support configuration/runbooks only for the chosen target. Production rollout needs deployment authorization; preparation is not live deployment.
 
-## Observable completion
+## Recorded outcome
+
+Local locked checks, staging HTTPS and isolated restore passed. Hosted CI enforcement and the eventual public host remain unverified. See [verification](../../VERIFICATION.md).
+
+## Original acceptance checklist
 
 - [ ] Critical business/security and provider/offline/reconnect journeys pass; unresolved material failures block release.
 - [ ] Locked install/build/type/lint/migration/Compose checks pass; observed failing required check blocks CI. Hosted CI remains unverified if not actually run.

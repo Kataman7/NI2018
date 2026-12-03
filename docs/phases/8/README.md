@@ -1,6 +1,6 @@
 # Phase 8: Complete integration and live notifications
 
-Status: **NOT STARTED**. Future Step 18; B14/F12/F14. Idea pp. 41-42, 52-54, 66-71. [Phase index](../README.md).
+Status: **IMPLEMENTED AND LOCALLY VERIFIED**. Step 18; B14/F12/F14. Idea pp. 41-42, 52-54, 66-71. [Phase index](../README.md).
 
 ## Entry gate and inputs
 
@@ -14,7 +14,11 @@ All baseline feature slices through phase 7. Read [architecture](../../ARCHITECT
 4. Complete notification read/unread and task reminder behavior. Implement supplementary browser notification opt-in and granted/denied/unsupported states. Keep notification history as server state rather than duplicating it in Zustand.
 5. Standardize loading/empty/error/stale/offline states and retain last-success data. Check every role and responsive layout; inspect concept/latest render with view_image, record at least five concrete comparisons and repair fidelity gaps.
 
-## Observable completion
+## Recorded outcome
+
+Cockpit and role screens are integrated. Access changes invalidate scoped data. IAB verified the three roles. OS notification permissions remain unexercised. See [verification](../../VERIFICATION.md).
+
+## Original acceptance checklist
 
 - [ ] All baseline B1-B14/F1-F14 work is integrated; no fake metrics/dead controls or client-side business-rule duplicates.
 - [ ] Disconnect/reconnect, token expiry, logout and assignment removal cannot leak data or leave another user's cache visible.

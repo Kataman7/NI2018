@@ -51,3 +51,8 @@ The initial documentation already covered B1-B14, F1-F14, adapted D1-D4 and X1-X
 ## Evidence and limitations
 
 Sources: `C:/Users/Admin/Downloads/NI2018.pdf` and `C:/Users/Admin/Downloads/Nuit de L'Info.pdf`. Page numbers above are physical PDF pages. Embedded build prompts and AI-session examples were read as source material. No packages were installed, assets generated, services started or application tests run. Dependency release facts and provider terms were not externally verified because this task does not choose or install a stack; phase 1 must verify them against official sources.
+
+
+## Implementation update
+
+The [source task crosswalk](phases/README.md#source-task-crosswalk) records all 37 statuses against the implementation and [local verification](VERIFICATION.md). Activity reports and inactivity escalation provide partial vigilance coverage. External emergency channels and actual route guidance remain deferred.

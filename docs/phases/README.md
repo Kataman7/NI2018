@@ -1,6 +1,6 @@
 # Numbered implementation phases
 
-Updated 2026-12-03. Phases 1–5 are implemented. Phases 6–10 remain planned. See each phase and the project state for verification details.
+Updated 2026-12-03. Phases 1 through 8 are implemented. Phase 9 completed local verification and operations preparation. Phase 10 records the handoff and remaining release checks.
 
 Read [AGENTS.md](../../AGENTS.md), [project state](../PROJECT_STATE.md), [requirements](../REQUIREMENTS.md) and [PDF conformity](../PDF_CONFORMITY.md) first. The [implementation table](../IMPLEMENTATION_PLAN.md) remains the canonical fine-grained step order. These phase documents expand it with inputs, deliverables, decisions and acceptance gates. Steps are numbered 0-21; phases are numbered 1-10.
 
@@ -21,47 +21,47 @@ The idea PDF's ten phases (pp. 29-30) are illustrative; its dependency graph (pp
 
 ## Source task crosswalk
 
-Every one of the 37 idea task IDs is mapped. Split tasks are complete only when all their mapped work and checks pass.
+Every idea task ID is mapped. See the [verification record](../VERIFICATION.md) and [final report](../FINAL_REPORT.md) for evidence and limits.
 
-| Source ID | Phase(s) | Existing step(s) / treatment |
-| --- | --- | --- |
-| B1 | 2 | 3: backend foundation |
-| B2 | 2 | 4: schema and required integrity additions |
-| B3 | 3 | 5: identity/ownership |
-| B4 | 3 | 5: profiles, assignments, admin |
-| B5 | 4 | 8: location/itinerary |
-| B6 | 4 | 9: weather/environment |
-| B7 | 4 | 10-11: health and risk trigger |
-| B8 | 4 | 11: explainable risk |
-| B9 | 5 | 13: SOS/internal escalation |
-| B10 | 6 | 14: tasks/protocols |
-| B11 | 6-7 | 15-16: readiness and resource integration |
-| B12 | 7 | 16: resources/virtual robots |
-| B13 | 4, 7 | 10, 17: early activity, then monitoring |
-| B14 | 4, 8 | 12, 18: early dashboard contract, full integration later |
-| F1 | 3 | 7: frontend scaffold |
-| F2 | 1, 3 | 1, 7: concepts before implemented design system |
-| F3 | 3 | 7: auth/session |
-| F4 | 4, 8 | 12, 18: progressive cockpit |
-| F5 | 4 | 8: browser navigation |
-| F6 | 4 | 9: weather/environment UI |
-| F7 | 4 | 10: health/activity UI |
-| F8 | 4 | 11: risk presentation |
-| F9 | 5 | 13: emergency UI |
-| F10 | 6 | 14-15: tasks/checklists |
-| F11 | 7 | 16: resources/robots UI |
-| F12 | 3-8 | 6, feature steps, 18: gateway first, complete center/reconnect/browser notifications later |
-| F13 | 7 | 17: assigned Command Center |
-| F14 | 8 | 18: frontend integration |
-| D1 | 2 | 2: adapted to Compose database only, apps on host |
-| D2 | 9 | 19: adapted to pnpm CI/builds and support Compose validation |
-| D3 | 9 | 20: adapted to host app delivery, HTTPS, private Compose DB |
-| D4 | 9 | 20: backup/restore/monitoring/recovery |
-| X1 | 2-9 | Feature checks plus 19: meaningful backend tests |
-| X2 | 3-9 | Feature checks plus 19: critical frontend behavior |
-| X3 | 9 | 19: integrated/security/browser checks, IAB first |
-| X4 | 10 | 21: verified technical docs |
-| X5 | 10 | 21: verified guide and final report |
+| Source ID | Phase(s) | Existing step(s) / treatment | Status and evidence |
+| --- | --- | --- | --- |
+| B1 | 2 | 3: backend foundation | Implemented: source, contract and verification record |
+| B2 | 2 | 4: schema and required integrity additions | Implemented: source, contract and verification record |
+| B3 | 3 | 5: identity/ownership | Implemented: source, contract and verification record |
+| B4 | 3 | 5: profiles, assignments, admin | Implemented: source, contract and verification record |
+| B5 | 4 | 8: location/itinerary | Adapted: dated GPS and destination map, routing deferred |
+| B6 | 4 | 9: weather/environment | Implemented: live refresh and persisted hazard reports |
+| B7 | 4 | 10-11: health and risk trigger | Implemented: source, contract and verification record |
+| B8 | 4 | 11: explainable risk | Adapted: versioned demo decision support |
+| B9 | 5 | 13: SOS/internal escalation | Adapted: persisted SOS and internal escalation verified |
+| B10 | 6 | 14: tasks/protocols | Implemented: UTC series and reminder contention tests |
+| B11 | 6-7 | 15-16: readiness and resource integration | Implemented: authoritative dependency and blocker tests |
+| B12 | 7 | 16: resources/virtual robots | Adapted: transactional stock and explicitly virtual simulation |
+| B13 | 4, 7 | 10, 17: early activity, then monitoring | Partial: assigned activity reports and escalation verified; consciousness detection excluded |
+| B14 | 4, 8 | 12, 18: early dashboard contract, full integration later | Implemented: browser cockpit includes work and observations |
+| F1 | 3 | 7: frontend scaffold | Implemented: source, contract and verification record |
+| F2 | 1, 3 | 1, 7: concepts before implemented design system | Implemented: concept and rendered fidelity ledgers |
+| F3 | 3 | 7: auth/session | Implemented: source, contract and verification record |
+| F4 | 4, 8 | 12, 18: progressive cockpit | Implemented: source, contract and verification record |
+| F5 | 4 | 8: browser navigation | Adapted: manual and browser location plus map; device permission untested |
+| F6 | 4 | 9: weather/environment UI | Implemented: source, contract and verification record |
+| F7 | 4 | 10: health/activity UI | Implemented: source, contract and verification record |
+| F8 | 4 | 11: risk presentation | Implemented: source, contract and verification record |
+| F9 | 5 | 13: emergency UI | Implemented: multi-role browser SOS journey passed |
+| F10 | 6 | 14-15: tasks/checklists | Implemented: task and blocked departure browser journeys |
+| F11 | 7 | 16: resources/robots UI | Implemented: consumption and virtual update browser journeys |
+| F12 | 3-8 | 6, feature steps, 18: gateway first, complete center/reconnect/browser notifications later | Partial verification: persisted alerts and reconnect tested; OS permission untested |
+| F13 | 7 | 17: assigned Command Center | Implemented: staff browser and scoped integration tests |
+| F14 | 8 | 18: frontend integration | Implemented: three role workspaces and server-backed fields |
+| D1 | 2 | 2: adapted to Compose database only, apps on host | Adapted: Compose database only, verified locally |
+| D2 | 9 | 19: adapted to pnpm CI/builds and support Compose validation | Adapted: workflow and local checks; hosted execution unverified |
+| D3 | 9 | 20: adapted to host app delivery, HTTPS, private Compose DB | Adapted: local HTTPS smoke and host config; public deployment deferred |
+| D4 | 9 | 20: backup/restore/monitoring/recovery | Adapted: isolated restore and restart verified; production recovery unverified |
+| X1 | 2-9 | Feature checks plus 19: meaningful backend tests | Implemented: 18 isolated tests |
+| X2 | 3-9 | Feature checks plus 19: critical frontend behavior | Adapted: browser workflow checks, documented skips |
+| X3 | 9 | 19: integrated/security/browser checks, IAB first | Adapted: local role, security and browser verification recorded |
+| X4 | 10 | 21: verified technical docs | Implemented: setup, OpenAPI and recovery documentation reconciled |
+| X5 | 10 | 21: verified guide and final report | Implemented: user guide and final report |
 
 ## Execution and handoff rules
 

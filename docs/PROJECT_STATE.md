@@ -1,6 +1,6 @@
 # Explorer Assist project state
 
-Updated 2026-12-03. User authorized phases 1â€“5; phases 6â€“10 and production deployment remain planned.
+Updated 2026-12-03. User authorized phases 1 through 10. Local operations preparation is included. Live production rollout requires separate authorization.
 
 ## Foundation delivered (phases 1â€“3)
 
@@ -12,7 +12,7 @@ Updated 2026-12-03. User authorized phases 1â€“5; phases 6â€“10 and pr
 - Build currently warns about a >500 kB frontend chunk and upstream Zod PURE annotations; neither is a test failure.
 - Remaining foundation handoff: final role UI checks, environment failure check and consolidated visual ledger will be included with phases 4â€“5 verification.
 
-## Current work: phases 4â€“5
+## Delivered work: phases 4â€“5
 
 Implemented location/destinations, weather/environment, manual health/activity, versioned backend risk, cockpit, persisted SOS lifecycle and durable internal escalation. Every coherent feature gets a separate verified commit, per AGENTS.md.
 
@@ -41,3 +41,11 @@ SOS submission, reconciliation, scoped lifecycle and internal escalation impleme
 ## Phase 6 implementation
 
 Task CRUD, durable UTC occurrences and reminders, equipment, departure checklists and computed readiness APIs are implemented. The phase 6 migration applied locally. Sixteen tests passed, including concurrent schedulers, the UTC daylight-saving boundary, completion replay, foreign equipment rejection, and readiness with all items checked.
+## Phases 7 and 8
+
+Implemented scoped supplies, transactional consumption, low-stock notifications, virtual robot simulation, inactivity warnings and escalation, Command Center, Administration, browser alert opt-in and dashboard integration. The isolated integration suite passed 18 tests. Browser verification covered independent explorer, operator and admin sessions.
+
+
+## Phases 9 and 10
+
+The verification workflow reproduces frozen pnpm installation, Compose validation, fresh migration, build, lint, type check, integration tests and generated contract checks. Caddy local HTTPS smoke passed before and after restart. PostgreSQL restore verified six migrations and a synthetic user. The guide, source task crosswalk, operations rules and final report link to observed evidence. Public staging, hosted CI, Linux service installation and production rollout are unverified. See [verification](VERIFICATION.md) and [handoff](FINAL_REPORT.md).

@@ -1,6 +1,6 @@
-# Planned API contract
+# API contract and roadmap
 
-No endpoints exist yet. Base path: /api/v1. Swagger is planned at /api/docs. HTTP health is distinct from explorer health records: GET /api/v1/health is liveness; health-record reads use /api/v1/health/records to resolve the PDF's overlapping path suggestions. Readiness may use /api/v1/ready.
+The implemented contract is published in [OpenAPI](openapi.json). Base path: /api/v1. Swagger is served at /api/docs. The roadmap table also lists future features. HTTP health is distinct from explorer health records: GET /api/v1/health is liveness; health-record reads use /api/v1/health/records to resolve the PDF's overlapping path suggestions. Readiness may use /api/v1/ready.
 
 ## Common contract
 
@@ -33,7 +33,7 @@ Explorer routes default to the authenticated explorer. Staff routes identify the
 
 ## Emergency transitions and retry contract
 
-ACTIVE -> ACKNOWLEDGED -> RESOLVED; ACTIVE -> CANCELLED for an allowed explorer/admin cancellation with reason. Operator resolution of an ACTIVE incident requires acknowledgment first. Acknowledgment belongs to assigned operators/admins, resolution to assigned operators/admins, and cancellation after acknowledgment is rejected. These are proposed policies to freeze at Step 13. All transitions record actor/time; terminal states reject conflicting changes. Repeating the same completed transition can return current state safely.
+ACTIVE -> ACKNOWLEDGED -> RESOLVED; ACTIVE -> CANCELLED for an allowed explorer/admin cancellation with reason. Operator resolution of an ACTIVE incident requires acknowledgment first. Acknowledgment belongs to assigned operators/admins, resolution to assigned operators/admins, and cancellation after acknowledgment is rejected. Step 13 implements these policies. All transitions record actor/time; terminal states reject conflicting changes. Repeating the same completed transition can return current state safely.
 
 Require a client-generated idempotency key for SOS creation, scoped to the authenticated explorer and payload. Same key+payload returns the original incident; same key with a different payload is a conflict. On an ambiguous timeout, reconcile by key or retry with the same key; do not create a second emergency or claim failure/success without reconciliation.
 
@@ -41,4 +41,14 @@ Require a client-generated idempotency key for SOS creation, scoped to the authe
 
 Planned events from the idea: emergency.created, emergency.acknowledged, emergency.resolved; explorer.location.updated, explorer.health.updated, explorer.activity.updated; risk.updated; environmental.alert.created; notification.created. Add emergency.cancelled to match the cancellation lifecycle.
 
-Shared envelope: eventId, eventType, occurredAt, entityId, explorerId when applicable, and a minimal typed payload. Authenticate the connection; authorize rooms server-side; avoid sensitive payload broadcast. After reconnect, refresh authorized snapshots/notifications. Invalidate/refetch TanStack Query entries; never independently recompute risk. Exact namespace, session renewal, payload DTOs and client generation are finalized with the gateway/OpenAPI implementation.
+Shared envelope: eventId, eventType, occurredAt, entityId, explorerId when applicable, and a minimal typed payload. Authenticate the connection; authorize rooms server-side; avoid sensitive payload broadcast. After reconnect, refresh authorized snapshots/notifications. Invalidate/refetch TanStack Query entries; never independently recompute risk. The authenticated gateway emits minimal field invalidations and persisted recipient notification events. Lifecycle updates are exposed through authenticated reads and recipient notifications. Reconnect refreshes authorized queries.
+
+
+## Implemented in phases 4–5
+
+- Locations and destinations use existing tables. Reads accept an optional explorerId and enforce owner, active assignment or ADMIN scope. History routes support limit 1–100 and a nextCursor. Explorer writes use their own profile and explicit provenance.
+- GET /weather/current and /weather/forecast return cached data and last attempt status. POST /weather/refresh starts a bounded refresh for the authenticated explorer. Forecast issuedAt is retrieval time and validAt is the model forecast hour.
+- Health records, activity and environmental reports accept validated observations. GET /risk/current and /risk/history expose backend assessments. POST /risk/recalculate evaluates the explorer's snapshot. GET /dashboard/overview aggregates the current observations with timestamps and availability flags.
+- POST /emergencies takes a UUID key and optional message. GET /emergencies/by-key/:key reconciles an uncertain response. List returns scoped summaries, and incident detail includes immutable submission context and transition history. PATCH acknowledge accepts no body fields. PATCH resolve and cancel accept a reason. Internal escalation uses durable due times and stops when the incident leaves ACTIVE.
+
+See [phase decisions](PHASE_4_5_DECISIONS.md) for policies and provider links.

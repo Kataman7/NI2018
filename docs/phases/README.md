@@ -1,6 +1,6 @@
 # Numbered implementation phases
 
-Updated 2026-12-03. All phases are **NOT STARTED**. This plan satisfies the requested `docs/phases/1`, `2`, `3`, etc. structure. Current authorization remains documentation-only.
+Updated 2026-12-03. Phases 1–5 are implemented. Phases 6–10 remain planned. See each phase and the project state for verification details.
 
 Read [AGENTS.md](../../AGENTS.md), [project state](../PROJECT_STATE.md), [requirements](../REQUIREMENTS.md) and [PDF conformity](../PDF_CONFORMITY.md) first. The [implementation table](../IMPLEMENTATION_PLAN.md) remains the canonical fine-grained step order. These phase documents expand it with inputs, deliverables, decisions and acceptance gates. Steps are numbered 0-21; phases are numbered 1-10.
 
@@ -21,7 +21,7 @@ The idea PDF's ten phases (pp. 29-30) are illustrative; its dependency graph (pp
 
 ## Source task crosswalk
 
-Every one of the 37 idea task IDs is mapped. Split tasks are complete only when all their mapped work and checks pass. All remain NOT STARTED.
+Every one of the 37 idea task IDs is mapped. Split tasks are complete only when all their mapped work and checks pass.
 
 | Source ID | Phase(s) | Existing step(s) / treatment |
 | --- | --- | --- |

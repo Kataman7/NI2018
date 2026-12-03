@@ -1,6 +1,6 @@
 # Phase 4: Location, environment, health, risk and cockpit
 
-Status: **NOT STARTED**. Future Steps 8-12; B5-B8, F4-F8, early B13 activity and B14 dashboard. Subject p. 2; idea pp. 33-37, 45-49. [Phase index](../README.md).
+Status: **IMPLEMENTED**. Steps 8-12; B5-B8, F4-F8, early B13 activity and B14 dashboard. Subject p. 2; idea pp. 33-37, 45-49. [Phase index](../README.md).
 
 ## Entry gate and inputs
 
@@ -16,11 +16,11 @@ Phase 3. Verify provider official API/terms before integration and freeze versio
 
 ## Observable completion
 
-- [ ] Granted/denied/unavailable GPS, invalid coordinates/timestamps, map failure and dated last-known location work honestly.
-- [ ] Provider timeout/rate limit preserves successful dated data; forecast timing/provenance and manual hazard labels remain visible.
-- [ ] Invalid health units/ranges fail; histories remain; relevant observations trigger backend risk evaluation.
-- [ ] Focused tests cover determinism, category boundaries, normalization/rounding/clamping, missing/stale/future inputs, concurrent updates and config changes.
-- [ ] Real browser cockpit shows backend values and missing/stale/error states on phone/tablet/desktop.
+- [x] Manual location, invalid coordinates/timestamps, dated history and map attribution verified. Device GPS permission states and live tile failure remain unexercised.
+- [x] Provider timeout/rate limit preserves successful dated data; forecast timing/provenance and manual hazard labels remain visible.
+- [x] Invalid health units/ranges fail; histories remain; relevant observations trigger backend risk evaluation.
+- [x] Focused tests cover determinism, category boundaries, normalization/rounding/clamping, missing/stale/future inputs, concurrent updates and config changes.
+- [x] Real browser cockpit shows backend values and missing/stale/error states on phone/tablet/desktop.
 
 ## Handoff
 

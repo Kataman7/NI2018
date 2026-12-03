@@ -1,0 +1,11 @@
+import {createRoot} from 'react-dom/client';
+import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
+import {App} from './app/app';
+import {refreshSession} from './services/api';
+import './index.css';
+import {useSession} from './services/session';
+const query=new QueryClient({defaultOptions:{queries:{retry:1,staleTime:30000,refetchOnWindowFocus:true}}});
+useSession.subscribe((next,previous)=>{if(next.user?.id!==previous.user?.id)query.clear();});
+const root=createRoot(document.getElementById('root')!);
+root.render(<div className="startup" role="status">Opening Explorer Assist…</div>);
+void refreshSession().catch(()=>undefined).finally(()=>{root.render(<QueryClientProvider client={query}><App/></QueryClientProvider>);});

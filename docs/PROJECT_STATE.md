@@ -54,3 +54,7 @@ The verification workflow reproduces frozen pnpm installation, Compose validatio
 ## Standalone frontend and backend packages
 
 The earlier root workspace was replaced at the user's request. Both packages pin pnpm 11.25.0 and own their manifest, lockfile, lint config and dependency folder. Fresh package resolution preserved the direct application versions. CI installs both lockfiles with frozen mode and generates API types from the shared OpenAPI file. Frozen installs, lint, type checks, both builds, contract regeneration, Compose validation and all 18 backend tests passed with no root node_modules. The machine's pnpm launcher was already broken, so verification invoked the bundled pnpm CLI.
+
+## Local environment seed
+
+The development seed reads three distinct role credentials from backend/.env and assigns the demo operator to the demo explorer. Production execution and existing unrelated accounts are rejected. Reruns preserve IDs and the active assignment. Changing a managed password revokes its sessions. Verified all three local sign-ins and role permissions, rejection of production and role conflicts, idempotent rerun, and password rotation in an isolated database.

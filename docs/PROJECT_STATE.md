@@ -2,6 +2,12 @@
 
 Updated 2026-12-03. User authorized phases 1 through 10. Local operations preparation is included. Live production rollout requires separate authorization.
 
+## Mission, telemetry and Toyota CI update (2026-12-04)
+
+Implemented optional HiveMQ, authenticated device ingestion and a Python simulator in `19c580e`, active missions and quick tasks in `5d4111b`, and alert episodes, water-break reminders and Equipment in `d606955`. The PostgreSQL migrations add the device registry, raw event history, mission/task relationship, alert episodes and hydration state. OpenAPI and the frontend types were regenerated. See [device telemetry](TELEMETRY.md) and the [mission design](design/MISSION_SPEC.md).
+
+Local verification covered 19 PostgreSQL integration tests, eight Vitest policy checks with LCOV, lint and builds, a real broker with topic isolation and receipt replays, route and mission task ownership, scoped alerts, recovery and one-click hydration. Production dependency audits in both app folders pass with patched transitive Effect and ws versions. The Toyota caller comes from the organizer's signed response. GitHub main protection requires an administrator. Hosted run results are recorded after execution.
+
 ## Foundation delivered (phases 1â€“3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

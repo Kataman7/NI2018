@@ -29,6 +29,8 @@ The seed assigns the Command Center operator to the demo explorer. Rerunning wit
 
 You can also register an explorer from the app. For separate privileged accounts, set `PROVISION_EMAIL`, `PROVISION_PASSWORD` and `PROVISION_ROLE` (ADMIN or COMMAND_CENTER) in the local terminal, then run `pnpm --dir backend provision`. Assign explorers from Administration. See [security](docs/SECURITY.md) and [API contracts](docs/API.md).
 
-Run build, lint and typecheck in each folder, for example `pnpm --dir frontend build`. Run `pnpm --dir backend test` after building the backend. To refresh the shared API types, run `pnpm --dir backend openapi` after building the backend, then `pnpm --dir frontend api:types`. Integration tests create and remove only their own isolated databases. SOS delivers alerts inside Explorer Assist, and weather and risk use the [demo policies](docs/PHASE_4_5_DECISIONS.md).
+Run build, lint and typecheck in each folder, for example `pnpm --dir frontend build`. Use `pnpm --dir backend test` for the policy unit suite and `pnpm --dir backend test:integration` after building the backend for isolated database tests. To refresh the shared API types, run `pnpm --dir backend openapi` after building the backend, then `pnpm --dir frontend api:types`. SOS delivers alerts inside Explorer Assist, and weather and risk use the [demo policies](docs/PHASE_4_5_DECISIONS.md).
+
+See [device telemetry and missions](docs/TELEMETRY.md) for HiveMQ, the Python simulator, mission routes, alerts, and water-break reminders.
 
 See the [user guide](docs/USER_GUIDE.md), [verification record](docs/VERIFICATION.md) and [final handoff](docs/FINAL_REPORT.md).

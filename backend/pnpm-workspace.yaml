@@ -1,6 +1,9 @@
 packages: []
 saveExact: true
 strictPeerDependencies: true
+overrides:
+  'effect@<=3.22.0': 3.22.1
+  'ws@>=8.0.0 <8.23.0': 8.23.1
 allowBuilds:
   '@scarf/scarf': false
   '@prisma/engines': true

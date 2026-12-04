@@ -2,6 +2,7 @@ name: Verify
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -10,6 +11,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
         with:
           package_json_file: backend/package.json
@@ -20,6 +23,11 @@ jobs:
           cache-dependency-path: |
             backend/pnpm-lock.yaml
             frontend/pnpm-lock.yaml
+      - uses: actions/setup-python@e15851453c7f42ce655d11a4572d95fc9c465cf9 # v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: simulator/requirements.txt
       - name: Start isolated PostgreSQL
         shell: bash
         run: |
@@ -31,10 +39,19 @@ jobs:
           printf 'NODE_ENV=test\nDATABASE_URL=postgresql://explorer:%s@127.0.0.1:5432/explorer_assist\nJWT_ACCESS_SECRET=%s\nFRONTEND_URL=http://localhost:5173\n' "$db_password" "$jwt_secret" > backend/.env
           docker compose config --quiet
           docker compose up -d --wait db
+      - name: Start authenticated HiveMQ
+        run: |
+          python -m pip install -r simulator/requirements.txt
+          python scripts/setup_hivemq.py --device spare-rig
+          docker compose --profile iot up -d hivemq
       - name: Install locked packages
         run: |
           pnpm --dir backend install --frozen-lockfile
           pnpm --dir frontend install --frozen-lockfile
+      - name: Audit production dependencies
+        run: |
+          pnpm --dir backend audit --prod --audit-level high
+          pnpm --dir frontend audit --prod --audit-level high
       - name: Verify backend
         run: |
           pnpm --dir backend db:generate
@@ -43,6 +60,12 @@ jobs:
           pnpm --dir backend typecheck
           pnpm --dir backend build
           pnpm --dir backend test
+          pnpm --dir backend test:coverage
+          sed 's|^SF:src/|SF:backend/src/|' backend/coverage/lcov.info > backend/coverage/sonar-lcov.info
+          grep -q '^SF:backend/src/' backend/coverage/sonar-lcov.info
+      - name: Verify MQTT and mission smoke flow
+        working-directory: backend
+        run: node --env-file=.env test/mqtt-smoke.mjs
       - name: Verify frontend
         run: |
           pnpm --dir frontend lint
@@ -53,6 +76,11 @@ jobs:
           pnpm --dir backend openapi
           pnpm --dir frontend api:types
           git diff --exit-code -- docs/openapi.json frontend/src/services/api-schema.d.ts
-      - name: Stop PostgreSQL
+      - name: SonarCloud Quality Gate
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      - name: Stop test containers
         if: always()
-        run: docker compose stop db
+        run: docker compose --profile iot stop db hivemq

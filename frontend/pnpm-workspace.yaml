@@ -1,6 +1,8 @@
 packages: []
 saveExact: true
 strictPeerDependencies: true
+overrides:
+  'ws@>=8.0.0 <8.23.0': 8.23.1
 allowBuilds:
   '@scarf/scarf': false
   '@tailwindcss/oxide': true

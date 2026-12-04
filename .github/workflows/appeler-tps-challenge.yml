@@ -1,0 +1,17 @@
+name: "TPS Challenge — Appel de l'usine qualité"
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+jobs:
+  tps-challenge:
+    uses: Haingue/nuitdelinfo2026/.github/workflows/quality.yml@v1
+    with:
+      team-name: "Root Access"
+      identity-hash: "bcf867df001657f4ecfb5172ef3969c4bdcfc5e33c1b2271572e4fb1fea41fa6"
+      sonar-org: "youssef-ayari"
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

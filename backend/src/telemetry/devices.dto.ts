@@ -27,6 +27,7 @@ export class SignalView {
   @ApiProperty() signal!: string;
   @ApiProperty() label!: string;
   @ApiProperty({ enum: [...signalLevels] }) severity!: string;
+  @ApiProperty({ enum: [...signalLevels] }) lastObservedSeverity!: string;
 }
 export class DeviceAlertView {
   @ApiProperty() signal!: string;

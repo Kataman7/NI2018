@@ -8,6 +8,8 @@ Implemented optional HiveMQ, authenticated device ingestion and a Python simulat
 
 Local verification covered 19 PostgreSQL integration tests, eight Vitest policy checks with LCOV, lint and builds, a real broker with topic isolation and receipt replays, route and mission task ownership, scoped alerts, recovery and one-click hydration. Production dependency audits in both app folders pass with patched transitive Effect and ws versions. The Toyota caller comes from the organizer's signed response. GitHub main protection requires an administrator. Hosted run results are recorded after execution.
 
+Equipment preserves the severity at the last observation even after readings age. Stale history stays labeled as such and does not feed current alert logic. Frontend lint and typecheck, OpenAPI synchronization, and the real broker smoke passed.
+
 ## Foundation delivered (phases 1â€“3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

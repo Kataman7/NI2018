@@ -6787,12 +6787,23 @@
               "DANGER",
               "CRITICAL"
             ]
+          },
+          "lastObservedSeverity": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN",
+              "NORMAL",
+              "WARNING",
+              "DANGER",
+              "CRITICAL"
+            ]
           }
         },
         "required": [
           "signal",
           "label",
-          "severity"
+          "severity",
+          "lastObservedSeverity"
         ]
       },
       "ReadingView": {

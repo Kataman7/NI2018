@@ -1,10 +1,10 @@
 import EmbeddedPostgres from 'embedded-postgres';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { chmod, mkdtemp, readFile, rmdir, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 const reports = resolve(process.argv[2], 'integration');
 const listener = createServer();
@@ -27,11 +27,12 @@ const env = {
 for (const key of ['MQTT_URL', 'MQTT_USERNAME', 'MQTT_PASSWORD']) delete env[key];
 
 const runnerIsRoot = process.env.GITHUB_ACTIONS === 'true' && process.getuid?.() === 0;
-const temp = await mkdtemp(join(tmpdir(), 'explorer-coverage-'));
-if (runnerIsRoot) await chmod(temp, 0o711);
+const tempRoot = await realpath(tmpdir());
+const temp = await mkdtemp(join(tempRoot, 'explorer-coverage-'));
+if (dirname(temp) !== tempRoot) throw new Error('Unexpected PostgreSQL test directory.');
 const cluster = new EmbeddedPostgres({
   databaseDir: join(temp, 'pgdata'),
-  user: url.username, password: credential, port, persistent: false,
+  user: url.username, password: credential, port, persistent: true,
   authMethod: 'scram-sha-256', postgresFlags: ['-h', '127.0.0.1'],
   createPostgresUser: runnerIsRoot,
   autoRehydrateSymlinks: true, onLog: () => {},
@@ -45,9 +46,12 @@ function run(args) {
   });
 }
 
-await cluster.initialise();
+let started = false;
 try {
+  if (runnerIsRoot) await chmod(temp, 0o711);
+  await cluster.initialise();
   await cluster.start();
+  started = true;
   await run(['node_modules/prisma/build/index.js', 'generate']);
   await run(['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json']);
   await run(['node_modules/c8/bin/c8.js', '--all', '--include=src/**/*.ts', '--include=scripts/ci-prepare.mjs', '--exclude=src/generated/**', '--exclude-after-remap',
@@ -58,6 +62,6 @@ try {
   if (!coverage.includes('SF:backend/src/')) throw new Error('Integration coverage has no backend source paths.');
   await writeFile(lcov, coverage);
 } finally {
-  await cluster.stop();
-  await rmdir(temp);
+  if (started) await cluster.stop();
+  await rm(temp, { recursive: true, force: true, maxRetries: 3 });
 }

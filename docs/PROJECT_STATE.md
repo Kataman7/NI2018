@@ -14,6 +14,8 @@ Toyota scoring follow-up: the signed test runner now executes the existing integ
 
 The official Toyota branch scan imported the integration report and measured 64.7% project coverage with A ratings for maintainability and security. Follow-up adds four frontend workflow tests, a CI configuration test, correct Sonar source/test classification, and Vite 7.3.7 for its high-severity advisory. Local dependency audits found no high or critical issues. Tests passed with 21 integration cases, eight backend policy cases, and four frontend cases. The signed Toyota caller remains unchanged.
 
+The official Toyota branch run passed with 67.4% overall coverage, 94.5% new-code coverage, A ratings, and zero high or critical dependency findings. The PR gate passed with 96.4% new-code coverage. After review, the embedded database runner now explicitly stops PostgreSQL and removes only the fresh temporary cluster directory. Verified cleanup after both success and a deliberately failed report write. The protected main branch requires an independent PR approval.
+
 ## Foundation delivered (phases 1–3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

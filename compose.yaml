@@ -16,5 +16,16 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  hivemq:
+    image: hivemq/hivemq-ce:2026.5
+    profiles: [iot]
+    ports:
+      - '127.0.0.1:${MQTT_PORT:-1883}:1883'
+    volumes:
+      - type: bind
+        source: ./.hivemq/extensions
+        target: /opt/hivemq/extensions
+        bind:
+          create_host_path: false
 volumes:
   postgres_data:

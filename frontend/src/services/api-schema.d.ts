@@ -933,6 +933,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DevicesController_list"];
+        put?: never;
+        post: operations["DevicesController_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["DevicesController_toggle"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1614,6 +1646,50 @@ export interface components {
             supplies: components["schemas"]["SupplyView"][];
             robots: components["schemas"]["RobotView"][];
             activeIncidents: number;
+        };
+        ReadingView: {
+            /** @enum {string} */
+            kind: "POSITION" | "HEALTH" | "WEATHER" | "STEPS" | "STATUS";
+            data: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            observedAt: string;
+        };
+        DeviceView: {
+            id: string;
+            explorerId: string;
+            name: string;
+            source: string;
+            capabilities: ("POSITION" | "HEALTH" | "WEATHER" | "STEPS" | "STATUS")[];
+            enabled: boolean;
+            equipmentId: string | null;
+            robotId: string | null;
+            /** Format: date-time */
+            lastSeenAt: string | null;
+            /** @enum {string} */
+            connectivity: "UNKNOWN" | "ONLINE" | "STALE" | "OFFLINE" | "DISABLED";
+            readings: components["schemas"]["ReadingView"][];
+        };
+        DevicePage: {
+            items: components["schemas"]["DeviceView"][];
+            nextCursor: string | null;
+        };
+        DeviceDto: {
+            id: string;
+            /** Format: uuid */
+            explorerId: string;
+            name: string;
+            /** @enum {string} */
+            source: "EXTERNAL" | "SIMULATED";
+            capabilities: ("POSITION" | "HEALTH" | "WEATHER" | "STEPS" | "STATUS")[];
+            /** Format: uuid */
+            equipmentId?: string;
+            /** Format: uuid */
+            robotId?: string;
+        };
+        DeviceEnabledDto: {
+            enabled: boolean;
         };
     };
     responses: never;
@@ -3473,6 +3549,83 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["WorkOverview"];
+                    };
+                };
+            };
+        };
+    };
+    DevicesController_list: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+                limit?: Record<string, never>;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DevicePage"];
+                    };
+                };
+            };
+        };
+    };
+    DevicesController_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeviceView"];
+                    };
+                };
+            };
+        };
+    };
+    DevicesController_toggle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceEnabledDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeviceView"];
                     };
                 };
             };

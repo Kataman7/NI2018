@@ -35,6 +35,14 @@ enum Severity {
   CRITICAL
 }
 
+enum TelemetryKind {
+  POSITION
+  HEALTH
+  WEATHER
+  STEPS
+  STATUS
+}
+
 enum EmergencyStatus {
   ACTIVE
   ACKNOWLEDGED
@@ -139,6 +147,42 @@ model ExplorerProfile {
   destinations     Destination[]
   weatherFetch     WeatherFetchState?
   inactivityEpisode InactivityEpisode?
+  devices          TelemetryDevice[]
+}
+
+model TelemetryDevice {
+  id           String          @id
+  explorerId   String          @db.Uuid
+  explorer     ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  name         String
+  source       DataSource
+  capabilities TelemetryKind[]
+  enabled      Boolean         @default(true)
+  equipmentId  String?         @db.Uuid
+  equipment    Equipment?      @relation(fields: [equipmentId], references: [id], onDelete: SetNull)
+  robotId      String?         @db.Uuid
+  robot        Robot?          @relation(fields: [robotId], references: [id], onDelete: SetNull)
+  lastSeenAt   DateTime?
+  createdAt    DateTime        @default(now())
+  events       TelemetryEvent[]
+
+  @@index([explorerId, id])
+}
+
+model TelemetryEvent {
+  id         String          @id @default(uuid()) @db.Uuid
+  eventId    String          @db.Uuid
+  deviceId   String
+  device     TelemetryDevice @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+  kind       TelemetryKind
+  payload    Json
+  digest     String
+  source     DataSource
+  observedAt DateTime
+  receivedAt DateTime        @default(now())
+
+  @@unique([deviceId, eventId])
+  @@index([deviceId, kind, observedAt, eventId])
 }
 
 model RefreshSession {
@@ -375,6 +419,7 @@ model Equipment {
   source        DataSource
   updatedAt     DateTime        @updatedAt
   items         ChecklistItem[]
+  devices       TelemetryDevice[]
 
   @@unique([id, explorerId])
   @@index([explorerId])
@@ -461,6 +506,7 @@ model Robot {
   longitude     Float?
   source        DataSource
   lastUpdatedAt DateTime
+  devices       TelemetryDevice[]
 
   @@index([explorerId])
 }

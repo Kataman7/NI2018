@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { execFile, spawnSync } from 'node:child_process';
+import { parseEnv, promisify } from 'node:util';
+import { Client } from 'pg';
+import { connectAsync } from 'mqtt';
+import request from 'supertest';
+
+const run = promisify(execFile);
+const name = 'explorer_mqtt_' + randomUUID().replaceAll('-', '');
+const original = process.env.DATABASE_URL;
+const database = new URL(original);
+database.pathname = '/' + name;
+const broker = parseEnv(readFileSync('../.hivemq/backend.env', 'utf8'));
+const credentials = name => parseEnv(readFileSync('../.hivemq/device-' + name + '.env', 'utf8'));
+const demo = credentials('demo-rig');
+const spare = credentials('spare-rig');
+const root = new Client({ connectionString: original });
+let app;
+let created = false;
+await root.connect();
+
+try {
+  await root.query('CREATE DATABASE "' + name + '"');
+  created = true;
+  Object.assign(process.env, broker, { DATABASE_URL: database.toString() });
+  const migrate = spawnSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy'], { env: process.env, encoding: 'utf8' });
+  assert.equal(migrate.status, 0, migrate.stderr);
+  const { createApp } = await import('../dist/bootstrap.js');
+  const { PrismaService } = await import('../dist/prisma.service.js');
+  app = (await createApp()).app;
+  await app.listen(0, '127.0.0.1');
+  const api = request(await app.getUrl());
+  const db = app.get(PrismaService);
+  const origin = process.env.FRONTEND_URL;
+  const password = randomUUID() + 'A1!';
+  async function user(name, role) {
+    const email = name + '@mqtt.test';
+    const registration = await api.post('/api/v1/auth/register').set('Origin', origin).send({ email, password, firstName: 'MQTT', lastName: name });
+    assert.equal(registration.status, 201);
+    const { user: account, accessToken } = registration.body.data;
+    if (role !== 'EXPLORER') await db.user.update({ where: { id: account.id }, data: { role } });
+    return { account, auth: { Authorization: 'Bearer ' + accessToken } };
+  }
+  const explorer = await user('owner', 'EXPLORER');
+  const other = await user('other', 'EXPLORER');
+  const admin = await user('admin', 'ADMIN');
+  const device = {
+    id: demo.MQTT_DEVICE_ID, explorerId: explorer.account.explorerId, name: 'Test rig', source: 'SIMULATED',
+    capabilities: ['POSITION', 'HEALTH', 'WEATHER', 'STEPS', 'STATUS'],
+  };
+  assert.equal((await api.post('/api/v1/devices').set(explorer.auth).send(device)).status, 403);
+  assert.equal((await api.post('/api/v1/devices').set(admin.auth).send(device)).status, 201);
+  assert.equal((await api.get('/api/v1/devices').set(other.auth)).body.data.items.length, 0);
+
+  const python = process.env.MQTT_SMOKE_PYTHON || 'python';
+  const result = await run(python, ['../simulator/publish.py', '--env-file', '../.hivemq/device-demo-rig.env',
+    '--count', '2', '--interval', '0', '--scenario', 'heat', '--replay-first'], { timeout: 30_000 });
+  assert.match(result.stdout, /2\/2 persisted/);
+  assert.equal(await db.telemetryEvent.count({ where: { deviceId: device.id } }), 10);
+  assert.equal(await db.location.count({ where: { explorerId: device.explorerId, source: 'SIMULATED' } }), 2);
+  assert.equal(await db.weatherObservation.count({ where: { explorerId: device.explorerId, temperature: 44 } }), 2);
+  assert.equal(await db.healthRecord.count({ where: { explorerId: device.explorerId, source: 'SIMULATED' } }), 2);
+  const owned = (await api.get('/api/v1/devices').set(explorer.auth)).body.data.items[0];
+  assert.equal(owned.connectivity, 'ONLINE');
+  assert.equal(owned.readings.length, 5);
+
+  const client = await connectAsync(broker.MQTT_URL, {
+    protocolVersion: 5, username: spare.MQTT_DEVICE_ID, password: spare.MQTT_DEVICE_PASSWORD, reconnectPeriod: 0,
+  });
+  try {
+    const event = { version: 1, eventId: randomUUID(), deviceId: device.id, kind: 'POSITION',
+      observedAt: new Date().toISOString(), data: { latitude: 1, longitude: 2 } };
+    await assert.rejects(client.publishAsync('explorer/v1/devices/' + device.id + '/telemetry', JSON.stringify(event), { qos: 1 }));
+    assert.equal(await db.telemetryEvent.count({ where: { deviceId: device.id } }), 10);
+  } finally { await client.endAsync(true); }
+  console.log('HiveMQ smoke passed: broker ACL, scoped device registry, Python simulator, commit receipts, and persistence across replay.');
+} finally {
+  if (app) await app.close();
+  try { if (created) await root.query('DROP DATABASE "' + name + '" WITH (FORCE)'); }
+  finally { await root.end(); }
+}

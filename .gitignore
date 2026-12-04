@@ -9,3 +9,6 @@ coverage/
 *.log
 *.tsbuildinfo
 .qa/
+.hivemq/
+__pycache__/
+.venv/

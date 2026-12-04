@@ -41,7 +41,7 @@ The user authorized implementation of **phases 1 through 10** on 2026-12-03, and
 
 ## Product invariants
 
-- Web-only, software-only. No physical IoT, wearables, real robot commands, diagnosis, guaranteed rescue, or claimed automated consciousness detection.
+- The web app may ingest telemetry from authenticated MQTT devices. Demo data uses registered simulators. No physical controls, real robot commands, diagnosis, guaranteed rescue, or claimed automated consciousness detection.
 - Preserve MANUAL, EXTERNAL, SIMULATED, and DERIVED provenance, observation timestamps, and stale/missing indicators. Never fabricate live observations.
 - Enforce EXPLORER ownership, COMMAND_CENTER assignment, and ADMIN permissions on HTTP and Socket.IO. Never allow public registration to choose elevated roles.
 - Sensitive GPS, health, activity, and emergency data require scoped access, redacted logs, and recorded administrative/sensitive access.

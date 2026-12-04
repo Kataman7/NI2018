@@ -57,7 +57,7 @@ export function EmergencyPage(){
  function close(){if(!busy){setFeedback('');setParams(id?{incident:id}:{});}}
  return <div className="grid gap-5"><div className="page-title-row"><div><h1>{explorer?'Emergencies':user.role==='ADMIN'?'Administration':'Command Center'}</h1>{!explorer&&<p className="page-subtitle">Emergency inbox</p>}</div>
  {explorer&&<Button variant="emergency" disabled={!!draft||busy} onClick={()=>{setMessage('');setParams(id?{incident:id,send:'1'}:{send:'1'});}}><Siren data-icon="inline-start"/>SOS</Button>}</div>
- {(feedback||draft)&&params.get('send')!=='1'&&<Alert><AlertDescription role="status">{feedback||'Delivery uncertain — Check status or retry the same alert.'}</AlertDescription></Alert>}<Failure error={failure}/>
+ {(feedback||draft)&&params.get('send')!=='1'&&<Alert><AlertDescription role="status">{feedback||'Delivery uncertain â€” Check status or retry the same alert.'}</AlertDescription></Alert>}<Failure error={failure}/>
  {draft&&!busy&&<div className="flex flex-wrap gap-2"><Button variant="outline" onClick={()=>void dispatch('check',draft)}>Check status</Button><Button variant="outline" onClick={()=>void dispatch('send',draft)}>Retry same alert</Button></div>}
  <Dialog open={explorer&&params.get('send')==='1'&&(!draft||busy)} onOpenChange={open=>{if(!open)close();}}>
  <DialogContent showCloseButton={!busy} onEscapeKeyDown={e=>{if(busy)e.preventDefault();}} onPointerDownOutside={e=>e.preventDefault()}>

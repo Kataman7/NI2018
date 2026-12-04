@@ -20,6 +20,12 @@ Dependency follow-up: backend coverage tooling uses patched glob 14.0.6 and mini
 
 The first post-merge Toyota scan on main reported 77.2% new-code coverage against an 80% requirement and flagged the organizer-signed workflow reference S7637. Added frontend regression coverage for map consent, destination and recorded route rendering, tile outages, and the scoped device alerts panel. All eight frontend tests pass with LCOV. The signed workflow remains unchanged.
 
+Quick mission tasks keep their unscheduled status when edited in the Tasks workspace. The server prevents recurrence without a due date. Targeted frontend and PostgreSQL integration tests verified both behaviors.
+
+The mission map fits the first recorded point and a relocated destination while preserving the view as additional samples arrive. The frontend map regression suite verified all three transitions.
+
+The Tasks regression suite also verifies that editing a scheduled task leaves its due time unchanged, and that explicitly changing the date submits the new time. All ten frontend tests pass with LCOV.
+
 ## Foundation delivered (phases 1–3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

@@ -1,4 +1,4 @@
-import {ConflictException,Injectable,NotFoundException,OnModuleDestroy,OnModuleInit} from '@nestjs/common';
+import {BadRequestException,ConflictException,Injectable,NotFoundException,OnModuleDestroy,OnModuleInit} from '@nestjs/common';
 import {PrismaService} from '../prisma.service';
 import {Prisma} from '../generated/prisma/client';
 import {lockExplorer} from '../field/scope.service';
@@ -38,6 +38,7 @@ export class TasksService implements OnModuleInit,OnModuleDestroy{
    if(task.status==='CANCELLED'||task.status==='COMPLETED')throw new ConflictException('This task is closed.');
    const {dueAt,recurrence,...details}=dto;
    const due=dueAt?new Date(dueAt):task.dueAt;
+   if(!cancel&&!due&&recurrence!==undefined&&recurrence!=='NONE')throw new BadRequestException('Set a due date for a recurring task.');
    if(!cancel&&(dueAt!==undefined||recurrence!==undefined)&&due){
     if(await tx.taskOccurrence.findFirst({where:{taskId:id,scheduledAt:due,completedAt:{not:null}}}))throw new ConflictException('A completed occurrence already uses that instant.');
     await tx.taskOccurrence.deleteMany({where:{taskId:id,completedAt:null}});

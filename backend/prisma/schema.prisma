@@ -148,6 +148,7 @@ model ExplorerProfile {
   weatherFetch     WeatherFetchState?
   inactivityEpisode InactivityEpisode?
   devices          TelemetryDevice[]
+  missions         Mission[]
 }
 
 model TelemetryDevice {
@@ -379,6 +380,8 @@ model Task {
   id          String           @id @default(uuid()) @db.Uuid
   explorerId  String           @db.Uuid
   explorer    ExplorerProfile  @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  missionId   String?          @db.Uuid
+  mission     Mission?         @relation(fields: [missionId, explorerId], references: [id, explorerId], onDelete: Restrict)
   title       String
   description String?
   category    TaskCategory
@@ -392,6 +395,7 @@ model Task {
   occurrences TaskOccurrence[]
 
   @@index([explorerId, dueAt])
+  @@index([missionId, createdAt])
 }
 
 model TaskOccurrence {
@@ -522,8 +526,26 @@ model Destination {
   order      Int             @default(0)
   source     DataSource
   createdAt  DateTime        @default(now())
+  missions   Mission[]
 
+  @@unique([id, explorerId])
   @@index([explorerId, order])
+}
+
+model Mission {
+  id            String          @id @default(uuid()) @db.Uuid
+  explorerId    String          @db.Uuid
+  explorer      ExplorerProfile @relation(fields: [explorerId], references: [id], onDelete: Restrict)
+  destinationId String          @db.Uuid
+  destination   Destination     @relation(fields: [destinationId, explorerId], references: [id, explorerId], onDelete: Restrict)
+  name          String
+  startedAt     DateTime        @default(now())
+  endedAt       DateTime?
+  tasks         Task[]
+
+  @@unique([id, explorerId])
+  @@index([explorerId, startedAt])
+  @@index([destinationId, explorerId])
 }
 
 model Notification {

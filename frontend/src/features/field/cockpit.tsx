@@ -6,12 +6,15 @@ import {Failure,Loading,Panel,useField,type Model} from './shared';
 import {Position} from './position';
 import {HealthSummary,RiskSummary,WeatherRefresh,WeatherSummary} from './observations-pages';
 
+import { MissionPanel } from '@/features/mission/mission-panel';
+
 export function Cockpit(){
  const query=useField<Model<'DashboardView'>>('/dashboard/overview');
  const work=useField<Model<'WorkOverview'>>('/work/overview');
  const data=query.data;
  return <div className="grid gap-5"><div className="page-title-row"><div><h1>Overview</h1><p className="page-subtitle">Your expedition at a glance.</p></div>
  <Button variant="emergency" asChild><Link to="/emergencies?send=1"><Siren data-icon="inline-start"/>SOS</Link></Button></div>
+ <MissionPanel />
  <Failure error={query.error}/>{query.isPending?<Loading/>:data&&<>
  <Panel title={<span className="flex items-center gap-2"><MapPin size={20}/>Position</span>}><Position value={data.position}/></Panel>
  <div className="grid gap-4 lg:grid-cols-3">

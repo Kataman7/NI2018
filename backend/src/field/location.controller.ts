@@ -1,5 +1,5 @@
 import {RiskService} from './risk.service';
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Body, ConflictException, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards, NotFoundException, BadRequestException } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '../auth.guard';
 import { AuthRequest } from '../common/http';
@@ -44,7 +44,12 @@ export class LocationController {
  @Delete('destinations/:id') @ApiOkResponse({type:DestinationView})
  async remove(@Req() req:AuthRequest,@Param('id',ParseUUIDPipe) id:string) {
    const explorerId=this.scope.own(req.principal);
-   const item=await this.db.destination.findFirst({where:{id,explorerId}});if(!item)throw new NotFoundException();
-   return this.db.destination.delete({where:{id}});
+   return this.db.$transaction(async tx=>{
+     await lockExplorer(tx,explorerId);
+     const item=await tx.destination.findFirst({where:{id,explorerId}});
+     if(!item)throw new NotFoundException();
+     if(await tx.mission.findFirst({where:{destinationId:id,explorerId}}))throw new ConflictException('This destination belongs to a mission.');
+     return tx.destination.delete({where:{id}});
+   });
  }
 }

@@ -933,6 +933,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/missions/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MissionsController_active"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MissionsController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["MissionsController_end"];
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MissionsController_quickTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices": {
         parameters: {
             query?: never;
@@ -1646,6 +1710,38 @@ export interface components {
             supplies: components["schemas"]["SupplyView"][];
             robots: components["schemas"]["RobotView"][];
             activeIncidents: number;
+        };
+        MissionView: {
+            id: string;
+            name: string;
+            destination: components["schemas"]["DestinationView"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            path: components["schemas"]["LocationView"][];
+            pathTruncated: boolean;
+            tasks: components["schemas"]["TaskView"][];
+        };
+        ActiveMissionView: {
+            mission: components["schemas"]["MissionView"] | null;
+        };
+        MissionDto: {
+            name: string;
+            /** Format: uuid */
+            destinationId: string;
+        };
+        MissionSummary: {
+            id: string;
+            name: string;
+            destination: components["schemas"]["DestinationView"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+        };
+        MissionTaskDto: {
+            title: string;
         };
         ReadingView: {
             /** @enum {string} */
@@ -3549,6 +3645,104 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["WorkOverview"];
+                    };
+                };
+            };
+        };
+    };
+    MissionsController_active: {
+        parameters: {
+            query?: {
+                explorerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ActiveMissionView"];
+                    };
+                };
+            };
+        };
+    };
+    MissionsController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MissionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MissionSummary"];
+                    };
+                };
+            };
+        };
+    };
+    MissionsController_end: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MissionSummary"];
+                    };
+                };
+            };
+        };
+    };
+    MissionsController_quickTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MissionTaskDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskView"];
                     };
                 };
             };

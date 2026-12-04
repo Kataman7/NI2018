@@ -53,6 +53,19 @@ try {
   assert.equal((await api.post('/api/v1/devices').set(explorer.auth).send(device)).status, 403);
   assert.equal((await api.post('/api/v1/devices').set(admin.auth).send(device)).status, 201);
   assert.equal((await api.get('/api/v1/devices').set(other.auth)).body.data.items.length, 0);
+  const destination = await api.post('/api/v1/destinations').set(explorer.auth)
+    .send({ name: 'Field shelter', kind: 'CAMP', order: 0, source: 'MANUAL', latitude: 36.8, longitude: 10.2 });
+  assert.equal(destination.status, 201, JSON.stringify(destination.body));
+  const missionInput = { name: 'Field route', destinationId: destination.body.data.id };
+  assert.equal((await api.post('/api/v1/missions').set(other.auth).send(missionInput)).status, 404);
+  const started = await api.post('/api/v1/missions').set(explorer.auth).send(missionInput);
+  assert.equal(started.status, 201);
+  assert.equal((await api.post('/api/v1/missions').set(explorer.auth).send(missionInput)).status, 409);
+  const missionUrl = '/api/v1/missions/' + started.body.data.id;
+  const task = await api.post(missionUrl + '/tasks').set(explorer.auth).send({ title: 'Check the shelter' });
+  assert.equal(task.status, 201);
+  const { id: taskId, occurrence } = task.body.data;
+  assert.equal((await api.patch('/api/v1/tasks/' + taskId + '/occurrences/' + occurrence.id + '/complete').set(explorer.auth)).status, 200);
 
   const python = process.env.MQTT_SMOKE_PYTHON || 'python';
   const result = await run(python, ['../simulator/publish.py', '--env-file', '../.hivemq/device-demo-rig.env',
@@ -65,6 +78,12 @@ try {
   const owned = (await api.get('/api/v1/devices').set(explorer.auth)).body.data.items[0];
   assert.equal(owned.connectivity, 'ONLINE');
   assert.equal(owned.readings.length, 5);
+  const mission = (await api.get('/api/v1/missions/active').set(explorer.auth)).body.data.mission;
+  assert.equal(mission.destination.name, 'Field shelter');
+  assert.equal(mission.path.length, 2);
+  assert.equal(mission.tasks[0].status, 'COMPLETED');
+  assert.equal((await api.get('/api/v1/missions/active').set(other.auth)).body.data.mission, null);
+  assert.equal((await api.patch(missionUrl + '/end').set(explorer.auth)).status, 200);
 
   const client = await connectAsync(broker.MQTT_URL, {
     protocolVersion: 5, username: spare.MQTT_DEVICE_ID, password: spare.MQTT_DEVICE_PASSWORD, reconnectPeriod: 0,

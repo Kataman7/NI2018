@@ -7,7 +7,7 @@ const DAY=86400000;
 export const taskView=(task:Prisma.TaskGetPayload<{include:{occurrences:true}}>,now=new Date())=>{
  const {occurrences,...fields}=task;
  const occurrence=occurrences[0]??null;
- return {...fields,occurrence,overdue:!!occurrence&&!occurrence.completedAt&&task.status!=='CANCELLED'&&occurrence.scheduledAt<now};
+ return {...fields,occurrence,overdue:!!task.dueAt&&!!occurrence&&!occurrence.completedAt&&task.status!=='CANCELLED'&&occurrence.scheduledAt<now};
 };
 const pending={where:{completedAt:null},orderBy:{scheduledAt:'asc'},take:1} as const;
 @Injectable()
@@ -64,7 +64,7 @@ export class TasksService implements OnModuleInit,OnModuleDestroy{
   if(this.running)return;
   this.running=true;
   try{
-   const candidates=await this.db.taskOccurrence.findMany({where:{scheduledAt:{lte:now},reminderSentAt:null,task:{status:{in:['PENDING','IN_PROGRESS']},explorer:{user:{isActive:true}}}},orderBy:[{scheduledAt:'asc'},{id:'asc'}],take:50,include:{task:true}});
+   const candidates=await this.db.taskOccurrence.findMany({where:{scheduledAt:{lte:now},reminderSentAt:null,task:{dueAt:{not:null},status:{in:['PENDING','IN_PROGRESS']},explorer:{user:{isActive:true}}}},orderBy:[{scheduledAt:'asc'},{id:'asc'}],take:50,include:{task:true}});
    for(const candidate of candidates)await this.db.$transaction(async tx=>{
     await lockExplorer(tx,candidate.task.explorerId);
     const occurrence=await tx.taskOccurrence.findUnique({where:{id:candidate.id},include:{task:{include:{explorer:true}}}});

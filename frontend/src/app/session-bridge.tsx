@@ -25,11 +25,17 @@ export function useConnection() {
         seen.add(message.eventId);
         browserAlert(user.id,message.eventId);
       }void query.invalidateQueries({queryKey:['notifications']});void query.invalidateQueries({queryKey:['field','/emergencies']});});
-    for(const event of ['explorer.location.updated','explorer.health.updated','explorer.activity.updated','weather.updated','risk.updated','environmental.alert.created','environmental.alert.updated','emergency.updated']){
-      socket.on(event,()=>{void query.invalidateQueries({queryKey:['field']});});
+    let fieldTimer: ReturnType<typeof setTimeout> | undefined;
+    for(const event of ['telemetry.updated','explorer.location.updated','explorer.health.updated','explorer.activity.updated','weather.updated','risk.updated','environmental.alert.created','environmental.alert.updated','emergency.updated']){
+      socket.on(event,()=>{
+        fieldTimer ??= setTimeout(()=>{
+          fieldTimer=undefined;
+          void query.invalidateQueries({queryKey:['field']});
+        },400);
+      });
     }
     const timer=setTimeout(()=>{void refreshSession().catch(()=>undefined);},12*60000);
-    return()=>{clearTimeout(timer);socket.disconnect();setConnected(false);};
+    return()=>{clearTimeout(timer);clearTimeout(fieldTimer);socket.disconnect();setConnected(false);};
   },[token,query]);
   return connected;
 }

@@ -15,7 +15,11 @@ import paho.mqtt.client as mqtt
 def settings(file):
     loaded = {}
     if file:
-        loaded = dict(line.split("=", 1) for line in Path(file).read_text(encoding="utf-8").splitlines() if "=" in line)
+        credentials_dir = Path(__file__).resolve().parent.parent / ".hivemq"
+        path = Path(file).resolve()
+        if path.parent != credentials_dir or not path.match("device-*.env"):
+            raise ValueError("Use a generated .hivemq/device-*.env file or an empty --env-file with exported MQTT settings.")
+        loaded = dict(line.split("=", 1) for line in path.read_text(encoding="utf-8").splitlines() if "=" in line)
     return {**loaded, **os.environ}
 
 
@@ -53,7 +57,10 @@ def main():
     args = parser.parse_args()
     if not 2 <= args.count <= 1000 or not 0 <= args.interval <= 3600:
         parser.error("Use 2–1000 samples and an interval of 0–3600 seconds.")
-    env = settings(args.env_file)
+    try:
+        env = settings(args.env_file)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     device = env["MQTT_DEVICE_ID"]
     host = env.get("MQTT_HOST", "127.0.0.1")
     tls = env.get("MQTT_TLS") == "1"
@@ -65,7 +72,8 @@ def main():
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"sim-{device}-{uuid4().hex[:8]}", protocol=mqtt.MQTTv5)
     client.username_pw_set(device, env["MQTT_DEVICE_PASSWORD"])
     if tls:
-        client.tls_set_context(ssl.create_default_context(cafile=env.get("MQTT_CA_FILE")))
+        client.tls_set(ca_certs=env.get("MQTT_CA_FILE"), cert_reqs=ssl.CERT_REQUIRED, tls_version=ssl.PROTOCOL_TLS_CLIENT)
+        client.tls_insecure_set(False)
     client.on_connect = lambda c, _u, _f, reason, _p: c.subscribe(topic + "/receipt", qos=1) if not reason.is_failure else subscription.put(False)
     client.on_subscribe = lambda _c, _u, _id, codes, _p: subscription.put(bool(codes) and not codes[0].is_failure)
 

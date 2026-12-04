@@ -23,7 +23,7 @@ jobs:
           cache-dependency-path: |
             backend/pnpm-lock.yaml
             frontend/pnpm-lock.yaml
-      - uses: actions/setup-python@e15851453c7f42ce655d11a4572d95fc9c465cf9 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.14'
           cache: pip
@@ -41,7 +41,7 @@ jobs:
           docker compose up -d --wait db
       - name: Start authenticated HiveMQ
         run: |
-          python -m pip install -r simulator/requirements.txt
+          python -m pip install --only-binary=:all: --require-hashes -r simulator/requirements.txt
           python scripts/setup_hivemq.py --device spare-rig
           docker compose --profile iot up -d hivemq
       - name: Install locked packages

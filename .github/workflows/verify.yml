@@ -31,12 +31,7 @@ jobs:
       - name: Start isolated PostgreSQL
         shell: bash
         run: |
-          set -eu
-          db_password="$(openssl rand -hex 24)"
-          jwt_secret="$(openssl rand -hex 32)"
-          printf '::add-mask::%s\n' "$db_password" "$jwt_secret"
-          printf 'POSTGRES_PASSWORD=%s\n' "$db_password" > .env
-          printf 'NODE_ENV=test\nDATABASE_URL=postgresql://explorer:%s@127.0.0.1:5432/explorer_assist\nJWT_ACCESS_SECRET=%s\nFRONTEND_URL=http://localhost:5173\n' "$db_password" "$jwt_secret" > backend/.env
+          node scripts/ci-prepare.mjs
           docker compose config --quiet
           docker compose up -d --wait db
       - name: Start authenticated HiveMQ

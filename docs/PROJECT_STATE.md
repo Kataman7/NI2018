@@ -10,6 +10,8 @@ Local verification covered 19 PostgreSQL integration tests, eight Vitest policy 
 
 Equipment preserves the severity at the last observation even after readings age. Stale history stays labeled as such and does not feed current alert logic. Frontend lint and typecheck, OpenAPI synchronization, and the real broker smoke passed.
 
+Toyota scoring follow-up: the signed test runner now executes the existing integration suites against temporary PostgreSQL and supplies a separate LCOV report. The exact Toyota command passed locally with eight policy cases and twenty integration tests. The integration report recorded 87.3% backend line coverage. This figure is separate from SonarCloud project coverage or the Toyota score. CI generates fresh isolated credentials using Node's cryptographic random generator.
+
 ## Foundation delivered (phases 1â€“3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

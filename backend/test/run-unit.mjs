@@ -8,3 +8,11 @@ const options = args.map(arg => arg === '--coverage.provider=@vitest/coverage-v8
 const result = spawnSync(process.execPath, [vitest, 'run', '--dir', 'test/unit', ...options], { stdio: 'inherit' });
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;
+const reportsArg = options.find(arg => arg.startsWith('--coverage.reportsDirectory='));
+if (process.exitCode === 0 && reportsArg) {
+  const integration = fileURLToPath(new URL('./quality-integration.mjs', import.meta.url));
+  const reportPath = reportsArg.slice('--coverage.reportsDirectory='.length);
+  const integrated = spawnSync(process.execPath, [integration, reportPath], { stdio: 'inherit' });
+  if (integrated.error) throw integrated.error;
+  process.exitCode = integrated.status ?? 1;
+}

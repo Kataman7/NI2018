@@ -166,6 +166,8 @@ model TelemetryDevice {
   lastSeenAt   DateTime?
   createdAt    DateTime        @default(now())
   events       TelemetryEvent[]
+  alertEpisodes DeviceAlertEpisode[]
+  hydration     MissionHydration[]
 
   @@index([explorerId, id])
 }
@@ -184,6 +186,20 @@ model TelemetryEvent {
 
   @@unique([deviceId, eventId])
   @@index([deviceId, kind, observedAt, eventId])
+}
+
+model DeviceAlertEpisode {
+  deviceId   String
+  device     TelemetryDevice @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+  signal     String
+  label      String
+  severity   Severity
+  openedAt   DateTime
+  updatedAt  DateTime
+  closedAt   DateTime?
+
+  @@id([deviceId, signal])
+  @@index([deviceId, closedAt])
 }
 
 model RefreshSession {
@@ -542,10 +558,25 @@ model Mission {
   startedAt     DateTime        @default(now())
   endedAt       DateTime?
   tasks         Task[]
+  hydration     MissionHydration?
 
   @@unique([id, explorerId])
   @@index([explorerId, startedAt])
   @@index([destinationId, explorerId])
+}
+
+model MissionHydration {
+  missionId             String          @id @db.Uuid
+  mission               Mission         @relation(fields: [missionId], references: [id], onDelete: Restrict)
+  deviceId              String?
+  device                TelemetryDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  lastCounter           Int?
+  lastObservedAt        DateTime?
+  lastMovementAt        DateTime?
+  stepsSinceDrink       Int             @default(0)
+  lastDrankAt           DateTime?
+  remindedAt            DateTime?
+  pendingNotificationId String?         @db.Uuid
 }
 
 model Notification {

@@ -8,6 +8,8 @@ import {HealthSummary,RiskSummary,WeatherRefresh,WeatherSummary} from './observa
 
 import { MissionPanel } from '@/features/mission/mission-panel';
 
+import { DeviceAlerts } from '@/features/mission/device-status';
+
 export function Cockpit(){
  const query=useField<Model<'DashboardView'>>('/dashboard/overview');
  const work=useField<Model<'WorkOverview'>>('/work/overview');
@@ -15,6 +17,7 @@ export function Cockpit(){
  return <div className="grid gap-5"><div className="page-title-row"><div><h1>Overview</h1><p className="page-subtitle">Your expedition at a glance.</p></div>
  <Button variant="emergency" asChild><Link to="/emergencies?send=1"><Siren data-icon="inline-start"/>SOS</Link></Button></div>
  <MissionPanel />
+ <DeviceAlerts />
  <Failure error={query.error}/>{query.isPending?<Loading/>:data&&<>
  <Panel title={<span className="flex items-center gap-2"><MapPin size={20}/>Position</span>}><Position value={data.position}/></Panel>
  <div className="grid gap-4 lg:grid-cols-3">

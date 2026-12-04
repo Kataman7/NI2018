@@ -1,16 +1,23 @@
-import { Body, ConflictException, Controller, Get, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, ConflictException, Controller, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '../auth.guard';
 import { AuthRequest } from '../common/http';
 import { ScopeQuery } from '../field/field.dto';
 import { lockExplorer, ScopeService } from '../field/scope.service';
 import { PrismaService } from '../prisma.service';
-import { ActiveMissionView, MissionDto, MissionSummary, MissionTaskDto } from './missions.dto';
+import { ActiveMissionView, HydrationView, MissionDto, MissionSummary, MissionTaskDto } from './missions.dto';
 import { TaskView } from './tasks.dto';
 import { taskView } from './tasks.service';
 
 const taskInclude = { occurrences: { orderBy: { scheduledAt: 'desc' as const }, take: 1 } };
 const pathSize = 250;
+type Hydration = { pendingNotificationId: string | null; stepsSinceDrink: number; lastDrankAt: Date | null; device?: { source: string } | null };
+const hydrationView = (state?: Hydration | null) => ({
+  pending: !!state?.pendingNotificationId,
+  stepsTowardReminder: state?.stepsSinceDrink ?? 0,
+  lastDrankAt: state?.lastDrankAt ?? null,
+  source: state?.device?.source ?? null,
+});
 
 @ApiTags('Missions') @ApiBearerAuth() @UseGuards(AuthGuard) @Controller('missions')
 export class MissionsController {
@@ -20,7 +27,7 @@ export class MissionsController {
   async active(@Req() req: AuthRequest, @Query() q: ScopeQuery) {
     const explorerId = await this.scope.read(req.principal, q.explorerId, 'mission');
     const mission = await this.db.mission.findFirst({
-      where: { explorerId, endedAt: null }, include: { destination: true },
+      where: { explorerId, endedAt: null }, include: { destination: true, hydration: { include: { device: true } } },
     });
     if (!mission) return { mission: null };
     const [path, tasks] = await Promise.all([
@@ -33,7 +40,9 @@ export class MissionsController {
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 100, include: taskInclude,
       }),
     ]);
-    return { mission: { ...mission, path: path.slice(0, pathSize).reverse(), pathTruncated: path.length > pathSize, tasks: tasks.map(task => taskView(task)) } };
+    const { hydration, ...data } = mission;
+    return { mission: { ...data, hydration: hydrationView(hydration), path: path.slice(0, pathSize).reverse(),
+      pathTruncated: path.length > pathSize, tasks: tasks.map(task => taskView(task)) } };
   }
 
   @Post() @ApiCreatedResponse({ type: MissionSummary })
@@ -76,6 +85,29 @@ export class MissionsController {
         data: { explorerId, missionId: id, title: dto.title.trim(), category: 'GENERAL', occurrences: { create: { scheduledAt: new Date() } } },
         include: taskInclude,
       }));
+    });
+  }
+
+  @Post(':id/drank') @HttpCode(200) @ApiOkResponse({ type: HydrationView })
+  async drank(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
+    const explorerId = this.scope.own(req.principal);
+    return this.db.$transaction(async tx => {
+      await lockExplorer(tx, explorerId);
+      const mission = await tx.mission.findFirst({ where: { id, explorerId, endedAt: null }, include: { hydration: true } });
+      if (!mission) throw new NotFoundException('Active mission not found.');
+      const now = new Date();
+      if (mission.hydration?.pendingNotificationId) {
+        await tx.notification.updateMany({
+          where: { id: mission.hydration.pendingNotificationId, userId: req.principal.userId, readAt: null },
+          data: { readAt: now },
+        });
+      }
+      const state = await tx.missionHydration.upsert({
+        where: { missionId: id }, create: { missionId: id, lastDrankAt: now },
+        update: { stepsSinceDrink: 0, lastDrankAt: now, pendingNotificationId: null, lastMovementAt: null },
+        include: { device: true },
+      });
+      return hydrationView(state);
     });
   }
 }

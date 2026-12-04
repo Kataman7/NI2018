@@ -7,15 +7,21 @@ import {Failure,History,Loading,Panel,dated,type Model,useField} from '@/feature
 import {WeatherSummary,HealthSummary,RiskSummary} from '@/features/field/observations-pages';
 import {EditForm,text,useChange} from './forms';
 import {useSession} from '@/services/session';
+import { DeviceAlerts } from '@/features/mission/device-status';
+import { ActiveMission } from '@/features/mission/mission-panel';
 const FieldMap=lazy(()=>import('@/features/field/field-map'));
 const noDestinations:Model<'DestinationView'>[]=[];
 type Explorer=Model<'ExplorerSummary'>;
 function ExplorerDetail({explorer}:{explorer:Explorer}){
  const scope='?explorerId='+explorer.id;
  const query=useField<Model<'DashboardView'>>('/dashboard/overview'+scope);
+ const mission=useField<Model<'ActiveMissionView'>>('/missions/active'+scope);
  const [map,setMap]=useState(false),[history,setHistory]=useState<'activity'|'health'|'risk'|null>(null);
  const d=query.data;
  return <Panel title={explorer.firstName+' '+explorer.lastName}><Failure error={query.error}/>{query.isPending?<Loading/>:!query.error&&d&&<>
+ <Failure error={mission.error}/>
+ {mission.data?.mission&&<ActiveMission mission={mission.data.mission} readOnly/>}
+ <DeviceAlerts explorerId={explorer.id}/>
  <p>{explorer.expeditionName||'Expedition name unavailable'}</p>
  <div className="grid gap-3 divide-y divide-border"><div className="pb-3"><strong>Location</strong>{d.position.location?<><p>{d.position.location.latitude}, {d.position.location.longitude} · {d.position.freshness}</p><p>{dated(d.position.location.recordedAt)} · {d.position.location.source}</p><Button variant="outline" onClick={()=>setMap(v=>!v)}>{map?'Hide map':'Load map'}</Button>{map&&<Suspense fallback={<Loading/>}><FieldMap location={d.position.location} destinations={noDestinations}/></Suspense>}</>:<p>No location recorded.</p>}</div>
  <div className="py-3"><strong>Weather</strong><WeatherSummary value={d.weather}/></div>

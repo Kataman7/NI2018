@@ -12,13 +12,13 @@ export class RiskService implements OnModuleInit,OnModuleDestroy {
  onModuleDestroy(){clearInterval(this.timer);}
  async evaluate(tx:Prisma.TransactionClient,explorerId:string){
   const [weather,health,activity,hazards,position]=await Promise.all([
-   tx.weatherObservation.findFirst({where:{explorerId},orderBy:[{receivedAt:'desc'},{id:'desc'}]}),
-   tx.healthRecord.findFirst({where:{explorerId},orderBy:[{recordedAt:'desc'},{id:'desc'}]}),
-   tx.explorerActivity.findFirst({where:{explorerId},orderBy:[{recordedAt:'desc'},{id:'desc'}]}),
+   tx.weatherObservation.findFirst({where:{explorerId},orderBy:[{observedAt:'desc'},{receivedAt:'desc'},{id:'desc'}]}),
+   tx.healthRecord.findFirst({where:{explorerId,OR:[{source:'MANUAL'},{fatigueLevel:{not:null}},{hydrationLevel:{not:null}}]},orderBy:[{recordedAt:'desc'},{id:'desc'}]}),
+   tx.explorerActivity.findFirst({where:{explorerId,activityType:{not:'STEPS'}},orderBy:[{recordedAt:'desc'},{id:'desc'}]}),
    tx.environmentalEvent.findMany({where:{explorerId,status:'ACTIVE'}}),
    tx.location.findFirst({where:{explorerId},orderBy:[{recordedAt:'desc'},{id:'desc'}]})
   ]);
-  const weatherLocationMatches=!weather||!position?true:weather.latitude!==null&&weather.longitude!==null&&Math.abs(weather.latitude-position.latitude)<=.01&&Math.abs(weather.longitude-position.longitude)<=.01;
+  const weatherLocationMatches=!weather||!position||weather.provider==='MQTT device'||(weather.latitude!==null&&weather.longitude!==null&&Math.abs(weather.latitude-position.latitude)<=.01&&Math.abs(weather.longitude-position.longitude)<=.01);
   const result=evaluateRisk({weather,health,activity,hazards,weatherLocationMatches},new Date());
   return tx.riskAssessment.create({data:{explorerId,...result,source:'DERIVED'}});
  }

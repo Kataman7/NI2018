@@ -4,6 +4,7 @@ import { Type } from 'class-transformer';
 import { ScopeQuery } from '../field/field.dto';
 import { TelemetryKind } from '../generated/prisma/enums';
 import { deviceIdPattern } from './contract';
+import { alertLevels, connectivityLevels, signalLevels } from './policy';
 
 export class DeviceQuery extends ScopeQuery {
   @ApiPropertyOptional({default:25,minimum:1,maximum:50}) @Type(() => Number) @IsInt() @Min(1) @Max(50) limit = 25;
@@ -22,10 +23,23 @@ export class DeviceDto {
 export class DeviceEnabledDto {
   @ApiProperty() @IsBoolean() enabled!: boolean;
 }
+export class SignalView {
+  @ApiProperty() signal!: string;
+  @ApiProperty() label!: string;
+  @ApiProperty({ enum: [...signalLevels] }) severity!: string;
+}
+export class DeviceAlertView {
+  @ApiProperty() signal!: string;
+  @ApiProperty() label!: string;
+  @ApiProperty({ enum: [...alertLevels] }) severity!: string;
+  @ApiProperty({ format: 'date-time' }) openedAt!: string;
+}
 export class ReadingView {
   @ApiProperty({ enum: TelemetryKind }) kind!: TelemetryKind;
   @ApiProperty({ type: Object, additionalProperties: true }) data!: object;
   @ApiProperty({ format: 'date-time' }) observedAt!: string;
+  @ApiProperty({ enum: ['FRESH', 'STALE'] }) freshness!: string;
+  @ApiProperty({ type: [SignalView] }) signals!: SignalView[];
 }
 export class DeviceView {
   @ApiProperty() id!: string;
@@ -37,8 +51,9 @@ export class DeviceView {
   @ApiProperty({ type: String, nullable: true }) equipmentId!: string | null;
   @ApiProperty({ type: String, nullable: true }) robotId!: string | null;
   @ApiProperty({ type: String, nullable: true, format: 'date-time' }) lastSeenAt!: string | null;
-  @ApiProperty({ enum: ['UNKNOWN', 'ONLINE', 'STALE', 'OFFLINE', 'DISABLED'] }) connectivity!: string;
+  @ApiProperty({ enum: [...connectivityLevels] }) connectivity!: string;
   @ApiProperty({ type: [ReadingView] }) readings!: ReadingView[];
+  @ApiProperty({ type: [DeviceAlertView] }) alerts!: DeviceAlertView[];
 }
 export class DevicePage {
   @ApiProperty({ type: [DeviceView] }) items!: DeviceView[];

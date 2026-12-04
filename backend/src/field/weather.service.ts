@@ -34,9 +34,14 @@ export class WeatherProvider {
 export class WeatherService {
  constructor(private db:PrismaService,private provider:WeatherProvider,private risk:RiskService){}
  async snapshot(explorerId:string){
-  const [current,state,position]=await Promise.all([this.db.weatherObservation.findFirst({where:{explorerId},orderBy:[{receivedAt:'desc'},{id:'desc'}]}),this.db.weatherFetchState.findUnique({where:{explorerId}}),this.db.location.findFirst({where:{explorerId},orderBy:[{recordedAt:'desc'},{id:'desc'}]})]);
-  const forecast=current?await this.db.weatherForecast.findMany({where:{explorerId,issuedAt:current.receivedAt},orderBy:{validAt:'asc'},take:24}):[];
-  const moved=current&&position&&(current.latitude===null||current.longitude===null||Math.abs(current.latitude-position.latitude)>.01||Math.abs(current.longitude-position.longitude)>.01);
+  const [current,state,position,latestForecast]=await Promise.all([
+   this.db.weatherObservation.findFirst({where:{explorerId},orderBy:[{observedAt:'desc'},{receivedAt:'desc'},{id:'desc'}]}),
+   this.db.weatherFetchState.findUnique({where:{explorerId}}),
+   this.db.location.findFirst({where:{explorerId},orderBy:[{recordedAt:'desc'},{id:'desc'}]}),
+   this.db.weatherForecast.findFirst({where:{explorerId},orderBy:{issuedAt:'desc'},select:{issuedAt:true}}),
+  ]);
+  const forecast=latestForecast?await this.db.weatherForecast.findMany({where:{explorerId,issuedAt:latestForecast.issuedAt},orderBy:{validAt:'asc'},take:24}):[];
+  const moved=current&&current.provider!=='MQTT device'&&position&&(current.latitude===null||current.longitude===null||Math.abs(current.latitude-position.latitude)>.01||Math.abs(current.longitude-position.longitude)>.01);
   return {current,forecast,freshness:moved?'LOCATION_CHANGED':freshness(current?.observedAt,3600000),status:state?.status??'NEVER',attemptedAt:state?.attemptedAt??null,nextAttemptAt:state?.nextAttemptAt??null};
  }
  async refresh(explorerId:string){

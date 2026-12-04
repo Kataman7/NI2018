@@ -28,10 +28,10 @@ export function TimeField(){return <Field><FieldLabel htmlFor="observedAt">Obser
 export function Choice({name,label,items,initial}:{name:string;label:string;items:string[];initial?:string}){
  return <Field><FieldLabel htmlFor={name}>{label}</FieldLabel><select className="h-11 rounded-md border border-input bg-background px-3 text-sm" id={name} name={name} defaultValue={initial}>{items.map(v=><option value={v} key={v}>{v.replaceAll('_',' ')}</option>)}</select></Field>;
 }
-export function History<T extends {id:string}>({path,empty,row}:{path:string;empty:string;row:(item:T)=>ReactNode}){
+export function History<T extends {id:string}>({path,empty,row,refetchInterval}:{path:string;empty:string;row:(item:T)=>ReactNode;refetchInterval?:number}){
  const q=useInfiniteQuery({queryKey:['field',path,'history'],initialPageParam:null as string|null,
    queryFn:({pageParam})=>get<{items:T[];nextCursor:string|null}>(path+(path.includes('?')?'&':'?')+'limit=10'+(pageParam?'&cursor='+pageParam:'')),
-   getNextPageParam:p=>p.nextCursor});
+   getNextPageParam:p=>p.nextCursor,refetchInterval});
  const items=q.data?.pages.flatMap(p=>p.items)??[];
  return <><Failure error={q.error}/>{q.isPending?<Loading/>:items.length?<ul className="divide-y divide-border">{items.map(item=><li className="py-3" key={item.id}>{row(item)}</li>)}</ul>:!q.error&&<p className="text-muted-foreground">{empty}</p>}{q.hasNextPage&&<Button variant="outline" disabled={q.isFetchingNextPage} onClick={()=>void q.fetchNextPage()}>Load more</Button>}</>;
 }

@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma.service';
 import { lockExplorer } from '../field/scope.service';
 import { NotificationsGateway } from '../notifications.gateway';
 import { type Telemetry } from './contract';
+import { recordSteps } from './hydration';
 
 export type Receipt = {
   version: 1;
@@ -43,7 +44,7 @@ export class TelemetryService {
         deviceId: registered.id, eventId: message.eventId, kind: message.kind, payload: message.data,
         digest, source, observedAt, receivedAt,
       } });
-      if (message.kind === 'POSITION') {
+      if (message.kind === 'POSITION' && !registered.robotId) {
         const { latitude, longitude, accuracyMeters } = message.data;
         await tx.location.create({ data: { explorerId, latitude, longitude, accuracy: accuracyMeters, source, recordedAt: observedAt, receivedAt } });
       } else if (message.kind === 'HEALTH') {
@@ -62,6 +63,7 @@ export class TelemetryService {
           explorerId, activityType: 'STEPS', activityValue: message.data.cumulativeSteps, unit: 'steps',
           source, recordedAt: observedAt, receivedAt,
         } });
+        if (!registered.robotId) await recordSteps(tx, explorerId, registered.id, observedAt, receivedAt, message.data.cumulativeSteps);
       }
       await tx.telemetryDevice.update({ where: { id: registered.id }, data: { lastSeenAt: receivedAt } });
       return { inserted: true };

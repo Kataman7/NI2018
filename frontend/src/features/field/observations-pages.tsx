@@ -40,9 +40,9 @@ export function WeatherSummary({value,compact=false}:{value:Weather;compact?:boo
  const current=value.current;
  const failed=['FAILED','RATE_LIMITED','TIMEOUT','NO_LOCATION','FETCHING'].includes(value.status);
  return <>{current?<><p>{current.temperature??'—'} °C · {current.humidity??'—'}% humidity · {current.windSpeed??'—'} km/h wind</p>
- <p className="text-sm text-muted-foreground">{dated(current.observedAt)} · {current.source} · {value.freshness.replaceAll('_',' ')}</p></>:<p>No weather available.</p>}
+ <p className="text-sm text-muted-foreground">{dated(current.observedAt)} · {current.source} · {current.provider} · {value.freshness.replaceAll('_',' ')}</p></>:<p>No weather available.</p>}
  {failed&&<p role="status" className="text-sm text-muted-foreground">{({FAILED:'Weather refresh failed.',RATE_LIMITED:'Provider rate limit reached.',TIMEOUT:'Weather provider timed out.',NO_LOCATION:'Record a position before refreshing.',FETCHING:'Weather refresh in progress.'} as Record<string,string>)[value.status]} {current&&'Showing the last successful data.'}{value.attemptedAt&&' Last tried '+dated(value.attemptedAt)+'.'}</p>}
- {!compact&&<a href="https://open-meteo.com/" className="text-sm underline" target="_blank" rel="noreferrer">Weather model data by Open-Meteo</a>}</>;
+ {!compact&&(current?.provider==='Open-Meteo model'||value.forecast.length>0)&&<a href="https://open-meteo.com/" className="text-sm underline" target="_blank" rel="noreferrer">Weather model data by Open-Meteo</a>}</>;
 }
 export function WeatherRefresh(){
  const refresh=useFieldRefresh(), action=useMutation({mutationFn:()=>api.post('/weather/refresh',{}),onSuccess:refresh});

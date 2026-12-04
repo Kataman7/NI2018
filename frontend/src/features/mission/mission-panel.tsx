@@ -1,6 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, MapPin, Plus } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Check, Droplet, MapPin, Plus } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
@@ -55,6 +57,8 @@ export function ActiveMission({ mission, readOnly = false }: { mission: Mission;
   const [ending, setEnding] = useState(false);
   const change = useChange();
   const quickAdd = useChange(() => setTitle(''));
+  const client = useQueryClient();
+  const drank = useChange(() => { void client.invalidateQueries({ queryKey: ['notifications'] }); });
   const last = mission.path.at(-1);
   const completed = mission.tasks.filter(t => t.status === 'COMPLETED');
   const open = mission.tasks.filter(t => t.status !== 'COMPLETED');
@@ -70,6 +74,21 @@ export function ActiveMission({ mission, readOnly = false }: { mission: Mission;
           </div>)}
       </div>
     </Panel>
+    {!readOnly && <Panel title="Water breaks">
+      {mission.hydration.pending && <Alert><Droplet /><AlertTitle>Water break reminder</AlertTitle>
+        <AlertDescription>Take a water break when you can.</AlertDescription></Alert>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="grid gap-1 text-sm">
+          <p>{mission.hydration.source ? mission.hydration.stepsTowardReminder.toLocaleString() + ' / 1,000 steps toward a reminder · ' + mission.hydration.source : 'Waiting for a step counter.'}</p>
+          {mission.hydration.lastDrankAt && <p className="text-muted-foreground">Last recorded {dated(mission.hydration.lastDrankAt)}</p>}
+        </div>
+        <Button variant={mission.hydration.pending ? 'default' : 'outline'} disabled={drank.isPending}
+          onClick={() => drank.mutate({ method: 'post', path: '/missions/' + mission.id + '/drank' })}>
+          <Droplet data-icon="inline-start" />Drank water
+        </Button>
+      </div>
+      <Failure error={drank.error} />
+    </Panel>}
     <Panel title="Mission route">
       <div className="grid gap-2 sm:grid-cols-2">
         <div><strong>Destination</strong><p>{mission.destination.latitude.toFixed(5)}, {mission.destination.longitude.toFixed(5)}</p></div>

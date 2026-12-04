@@ -997,6 +997,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/missions/{id}/drank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MissionsController_drank"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices": {
         parameters: {
             query?: never;
@@ -1711,6 +1727,13 @@ export interface components {
             robots: components["schemas"]["RobotView"][];
             activeIncidents: number;
         };
+        HydrationView: {
+            pending: boolean;
+            stepsTowardReminder: number;
+            /** Format: date-time */
+            lastDrankAt: string | null;
+            source: string | null;
+        };
         MissionView: {
             id: string;
             name: string;
@@ -1722,6 +1745,7 @@ export interface components {
             path: components["schemas"]["LocationView"][];
             pathTruncated: boolean;
             tasks: components["schemas"]["TaskView"][];
+            hydration: components["schemas"]["HydrationView"];
         };
         ActiveMissionView: {
             mission: components["schemas"]["MissionView"] | null;
@@ -1743,6 +1767,12 @@ export interface components {
         MissionTaskDto: {
             title: string;
         };
+        SignalView: {
+            signal: string;
+            label: string;
+            /** @enum {string} */
+            severity: "UNKNOWN" | "NORMAL" | "WARNING" | "DANGER" | "CRITICAL";
+        };
         ReadingView: {
             /** @enum {string} */
             kind: "POSITION" | "HEALTH" | "WEATHER" | "STEPS" | "STATUS";
@@ -1751,6 +1781,17 @@ export interface components {
             };
             /** Format: date-time */
             observedAt: string;
+            /** @enum {string} */
+            freshness: "FRESH" | "STALE";
+            signals: components["schemas"]["SignalView"][];
+        };
+        DeviceAlertView: {
+            signal: string;
+            label: string;
+            /** @enum {string} */
+            severity: "WARNING" | "DANGER" | "CRITICAL";
+            /** Format: date-time */
+            openedAt: string;
         };
         DeviceView: {
             id: string;
@@ -1766,6 +1807,7 @@ export interface components {
             /** @enum {string} */
             connectivity: "UNKNOWN" | "ONLINE" | "STALE" | "OFFLINE" | "DISABLED";
             readings: components["schemas"]["ReadingView"][];
+            alerts: components["schemas"]["DeviceAlertView"][];
         };
         DevicePage: {
             items: components["schemas"]["DeviceView"][];
@@ -3743,6 +3785,29 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["TaskView"];
+                    };
+                };
+            };
+        };
+    };
+    MissionsController_drank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HydrationView"];
                     };
                 };
             };

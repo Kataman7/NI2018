@@ -17,10 +17,17 @@ export class MissionSummary {
   @ApiProperty({ format: 'date-time' }) startedAt!: string;
   @ApiProperty({ type: String, nullable: true, format: 'date-time' }) endedAt!: string | null;
 }
+export class HydrationView {
+  @ApiProperty() pending!: boolean;
+  @ApiProperty() stepsTowardReminder!: number;
+  @ApiProperty({ type: String, nullable: true, format: 'date-time' }) lastDrankAt!: string | null;
+  @ApiProperty({ type: String, nullable: true }) source!: string | null;
+}
 export class MissionView extends MissionSummary {
   @ApiProperty({ type: [LocationView] }) path!: LocationView[];
   @ApiProperty() pathTruncated!: boolean;
   @ApiProperty({ type: [TaskView] }) tasks!: TaskView[];
+  @ApiProperty({ type: HydrationView }) hydration!: HydrationView;
 }
 export class ActiveMissionView {
   @ApiProperty({ type: MissionView, nullable: true }) mission!: MissionView | null;

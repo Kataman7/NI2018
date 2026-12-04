@@ -3777,6 +3777,49 @@
         ]
       }
     },
+    "/api/v1/missions/{id}/drank": {
+      "post": {
+        "operationId": "MissionsController_drank",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HydrationView"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Missions"
+        ]
+      }
+    },
     "/api/v1/devices": {
       "get": {
         "operationId": "DevicesController_list",
@@ -6574,6 +6617,32 @@
           "activeIncidents"
         ]
       },
+      "HydrationView": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "boolean"
+          },
+          "stepsTowardReminder": {
+            "type": "number"
+          },
+          "lastDrankAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "pending",
+          "stepsTowardReminder",
+          "lastDrankAt",
+          "source"
+        ]
+      },
       "MissionView": {
         "type": "object",
         "properties": {
@@ -6609,6 +6678,9 @@
             "items": {
               "$ref": "#/components/schemas/TaskView"
             }
+          },
+          "hydration": {
+            "$ref": "#/components/schemas/HydrationView"
           }
         },
         "required": [
@@ -6619,7 +6691,8 @@
           "endedAt",
           "path",
           "pathTruncated",
-          "tasks"
+          "tasks",
+          "hydration"
         ]
       },
       "ActiveMissionView": {
@@ -6696,6 +6769,32 @@
           "title"
         ]
       },
+      "SignalView": {
+        "type": "object",
+        "properties": {
+          "signal": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN",
+              "NORMAL",
+              "WARNING",
+              "DANGER",
+              "CRITICAL"
+            ]
+          }
+        },
+        "required": [
+          "signal",
+          "label",
+          "severity"
+        ]
+      },
       "ReadingView": {
         "type": "object",
         "properties": {
@@ -6716,12 +6815,56 @@
           "observedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "freshness": {
+            "type": "string",
+            "enum": [
+              "FRESH",
+              "STALE"
+            ]
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalView"
+            }
           }
         },
         "required": [
           "kind",
           "data",
-          "observedAt"
+          "observedAt",
+          "freshness",
+          "signals"
+        ]
+      },
+      "DeviceAlertView": {
+        "type": "object",
+        "properties": {
+          "signal": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "WARNING",
+              "DANGER",
+              "CRITICAL"
+            ]
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "signal",
+          "label",
+          "severity",
+          "openedAt"
         ]
       },
       "DeviceView": {
@@ -6783,6 +6926,12 @@
             "items": {
               "$ref": "#/components/schemas/ReadingView"
             }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceAlertView"
+            }
           }
         },
         "required": [
@@ -6796,7 +6945,8 @@
           "robotId",
           "lastSeenAt",
           "connectivity",
-          "readings"
+          "readings",
+          "alerts"
         ]
       },
       "DevicePage": {

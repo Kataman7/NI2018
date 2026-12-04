@@ -7,13 +7,7 @@ import { Prisma, type TelemetryDevice } from '../generated/prisma/client';
 import { PrismaService } from '../prisma.service';
 import { deviceIdPattern } from './contract';
 import { DeviceDto, DeviceEnabledDto, DevicePage, DeviceQuery, DeviceView } from './devices.dto';
-
-export function deviceConnectivity(device: Pick<TelemetryDevice, 'enabled' | 'lastSeenAt'>, now: Date) {
-  if (!device.enabled) return 'DISABLED';
-  if (!device.lastSeenAt) return 'UNKNOWN';
-  const age = now.getTime() - device.lastSeenAt.getTime();
-  return age >= 300_000 ? 'OFFLINE' : age >= 120_000 ? 'STALE' : 'ONLINE';
-}
+import { assessReading, deviceConnectivity, freshnessMs, readingOrder } from './policy';
 
 @ApiTags('Devices') @ApiBearerAuth() @UseGuards(AuthGuard) @Controller('devices')
 export class DevicesController {
@@ -24,14 +18,29 @@ export class DevicesController {
   }
 
   private async view(device: TelemetryDevice, now = new Date()) {
-    const readings = await Promise.all(device.capabilities.map(kind => this.db.telemetryEvent.findFirst({
-      where: { deviceId: device.id, kind },
-      orderBy: [{ observedAt: 'desc' }, { eventId: 'desc' }],
-      select: { kind: true, observedAt: true, payload: true },
-    })));
+    const [readings, alerts] = await Promise.all([
+      Promise.all(device.capabilities.map(kind => this.db.telemetryEvent.findFirst({
+        where: { deviceId: device.id, kind }, orderBy: readingOrder,
+        select: { kind: true, observedAt: true, payload: true },
+      }))),
+      this.db.deviceAlertEpisode.findMany({
+        where: { deviceId: device.id, closedAt: null },
+        select: { signal: true, label: true, severity: true, openedAt: true },
+        orderBy: { openedAt: 'desc' },
+      }),
+    ]);
     return {
       ...device, connectivity: deviceConnectivity(device, now),
-      readings: readings.flatMap(reading => reading ? [{ kind: reading.kind, observedAt: reading.observedAt, data: reading.payload }] : []),
+      alerts,
+      readings: readings.flatMap(reading => {
+        if (!reading) return [];
+        const fresh = +now - +reading.observedAt < freshnessMs;
+        const signals = assessReading(reading.kind, reading.payload, device.source, fresh && device.enabled);
+        return [{ kind: reading.kind, observedAt: reading.observedAt, data: reading.payload,
+          freshness: fresh ? 'FRESH' : 'STALE',
+          signals: signals.map(({ signal, label, severity }) => ({ signal, label, severity })),
+        }];
+      }),
     };
   }
 
@@ -89,6 +98,9 @@ export class DevicesController {
     const device = await this.db.$transaction(async tx => {
       await lockExplorer(tx, old.explorerId);
       const device = await tx.telemetryDevice.update({ where: { id }, data: { enabled: input.enabled } });
+      if (!input.enabled) await tx.deviceAlertEpisode.updateMany({
+        where: { deviceId: id, closedAt: null }, data: { closedAt: new Date(), updatedAt: new Date() },
+      });
       await tx.auditLog.create({ data: {
         userId: req.principal.userId, action: 'device.updated', entityType: 'TelemetryDevice',
         metadata: { deviceId: id, enabled: input.enabled },

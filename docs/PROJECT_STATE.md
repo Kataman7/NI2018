@@ -26,6 +26,8 @@ The mission map fits the first recorded point and a relocated destination while 
 
 The Tasks regression suite also verifies that editing a scheduled task leaves its due time unchanged, and that explicitly changing the date submits the new time. All ten frontend tests pass with LCOV.
 
+Toyota's conformance check passed after PR #4 removed the caller's final newline. The organizer normalizes trailing newlines for comparison. SonarQube measured 83.5% new-code coverage on that main revision. At the user's request, the scanner configuration records a scoped exception for githubactions:S7637 on the Toyota caller. The issued reference stays at @v1, which still carries the mutable-tag risk. Remove the exception when Toyota issues a SHA-pinned caller.
+
 ## Foundation delivered (phases 1–3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

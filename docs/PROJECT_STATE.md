@@ -18,6 +18,8 @@ The official Toyota branch run passed with 67.4% overall coverage, 94.5% new-cod
 
 Dependency follow-up: backend coverage tooling uses patched glob 14.0.6 and minimatch 11.0.10. Frontend uses Vite 7.3.8 and esbuild 0.28.2. Both full pnpm audits reported no known vulnerabilities. Coverage suites and the frontend build passed after the lockfile updates. The testing frontend was restarted with the patched tooling and the frontend tunnel returned HTTP 200. SonarCloud still reports S7637 on main for Toyota's required signed @v1 workflow reference.
 
+The first post-merge Toyota scan on main reported 77.2% new-code coverage against an 80% requirement and flagged the organizer-signed workflow reference S7637. Added frontend regression coverage for map consent, destination and recorded route rendering, tile outages, and the scoped device alerts panel. All eight frontend tests pass with LCOV. The signed workflow remains unchanged.
+
 ## Foundation delivered (phases 1–3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

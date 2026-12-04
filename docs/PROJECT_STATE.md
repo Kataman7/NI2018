@@ -16,6 +16,8 @@ The official Toyota branch scan imported the integration report and measured 64.
 
 The official Toyota branch run passed with 67.4% overall coverage, 94.5% new-code coverage, A ratings, and zero high or critical dependency findings. The PR gate passed with 96.4% new-code coverage. After review, the embedded database runner now explicitly stops PostgreSQL and removes only the fresh temporary cluster directory. Verified cleanup after both success and a deliberately failed report write. The protected main branch requires an independent PR approval.
 
+Dependency follow-up: backend coverage tooling uses patched glob 14.0.6 and minimatch 11.0.10. Frontend uses Vite 7.3.8 and esbuild 0.28.2. Both full pnpm audits reported no known vulnerabilities. Coverage suites and the frontend build passed after the lockfile updates. The testing frontend was restarted with the patched tooling and the frontend tunnel returned HTTP 200. SonarCloud still reports S7637 on main for Toyota's required signed @v1 workflow reference.
+
 ## Foundation delivered (phases 1–3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

@@ -10,7 +10,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "test": "node test/run-unit.mjs",
     "test:integration": "node --env-file=.env --import tsx --test test/*.test.ts",
-    "test:coverage": "c8 --all --include=src/**/*.ts --exclude=src/generated/** --exclude-after-remap --reporter=text-summary --reporter=lcov pnpm test:integration",
+    "test:coverage": "c8 --all --include=src/**/*.ts --include=scripts/ci-prepare.mjs --exclude=src/generated/** --exclude-after-remap --reporter=text-summary --reporter=lcov pnpm test:integration",
     "openapi": "node --env-file=.env dist/export-openapi.js",
     "provision": "tsx src/provision.ts",
     "lint": "eslint src --max-warnings=0"

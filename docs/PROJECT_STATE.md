@@ -12,6 +12,8 @@ Equipment preserves the severity at the last observation even after readings age
 
 Toyota scoring follow-up: the signed test runner now executes the existing integration suites against temporary PostgreSQL and supplies a separate LCOV report. The exact Toyota command passed locally with eight policy cases and twenty integration tests. The integration report recorded 87.3% backend line coverage. This figure is separate from SonarCloud project coverage or the Toyota score. CI generates fresh isolated credentials using Node's cryptographic random generator.
 
+The official Toyota branch scan imported the integration report and measured 64.7% project coverage with A ratings for maintainability and security. Follow-up adds four frontend workflow tests, a CI configuration test, correct Sonar source/test classification, and Vite 7.3.7 for its high-severity advisory. Local dependency audits found no high or critical issues. Tests passed with 21 integration cases, eight backend policy cases, and four frontend cases. The signed Toyota caller remains unchanged.
+
 ## Foundation delivered (phases 1–3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

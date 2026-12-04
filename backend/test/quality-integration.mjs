@@ -50,11 +50,11 @@ try {
   await cluster.start();
   await run(['node_modules/prisma/build/index.js', 'generate']);
   await run(['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json']);
-  await run(['node_modules/c8/bin/c8.js', '--all', '--include=src/**/*.ts', '--exclude=src/generated/**', '--exclude-after-remap',
+  await run(['node_modules/c8/bin/c8.js', '--all', '--include=src/**/*.ts', '--include=scripts/ci-prepare.mjs', '--exclude=src/generated/**', '--exclude-after-remap',
     '--reporter=lcov', '--reporter=text-summary', '--reports-dir=' + reports,
-    process.execPath, '--import', 'tsx', '--test', 'test/foundation.test.ts', 'test/field.test.ts']);
+    process.execPath, '--import', 'tsx', '--test', 'test/foundation.test.ts', 'test/field.test.ts', 'test/ci-prepare.test.ts']);
   const lcov = join(reports, 'lcov.info');
-  const coverage = (await readFile(lcov, 'utf8')).replace(/^SF:src[\\/](.+)$/gm, (_, path) => 'SF:backend/src/' + path.replaceAll('\\', '/'));
+  const coverage = (await readFile(lcov, 'utf8')).replace(/^SF:((?:src|scripts)[\\/].+)$/gm, (_, path) => 'SF:backend/' + path.replaceAll('\\', '/'));
   if (!coverage.includes('SF:backend/src/')) throw new Error('Integration coverage has no backend source paths.');
   await writeFile(lcov, coverage);
 } finally {

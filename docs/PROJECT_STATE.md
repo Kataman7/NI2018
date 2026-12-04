@@ -22,6 +22,8 @@ The first post-merge Toyota scan on main reported 77.2% new-code coverage agains
 
 Quick mission tasks keep their unscheduled status when edited in the Tasks workspace. The server prevents recurrence without a due date. Targeted frontend and PostgreSQL integration tests verified both behaviors.
 
+The mission map fits the first recorded point and a relocated destination while preserving the view as additional samples arrive. The frontend map regression suite verified all three transitions.
+
 ## Foundation delivered (phases 1–3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

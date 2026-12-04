@@ -10,7 +10,7 @@ export default function MissionMap({ mission }: { mission: Mission }) {
   const target = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
-  const fitted = useRef(false);
+  const fitted = useRef<{ destination: L.LatLngTuple; hasPosition: boolean } | null>(null);
   const [tilesFailed, setTilesFailed] = useState(false);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export default function MissionMap({ mission }: { mission: Mission }) {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(live);
     tiles.on('tileerror', () => setTilesFailed(true));
-    return () => { live.remove(); map.current = null; layer.current = null; fitted.current = false; };
+    return () => { live.remove(); map.current = null; layer.current = null; fitted.current = null; };
   }, []);
 
   useEffect(() => {
@@ -37,8 +37,12 @@ export default function MissionMap({ mission }: { mission: Mission }) {
     if (trace.length > 1) L.polyline(trace, { color: '#16a34a', weight: 4 }).addTo(layer.current);
     if (current) L.circleMarker(current, { radius: 7, color: '#15803d', fillColor: '#22c55e', fillOpacity: .9 })
       .bindTooltip('Latest mission position').addTo(layer.current);
-    if (!fitted.current || trace.length === 1) map.current.fitBounds(L.latLngBounds([dest, ...trace]), { padding: [32, 32], maxZoom: 15 });
-    fitted.current = true;
+    const previous = fitted.current;
+    const hasPosition = current !== undefined;
+    if (!previous || previous.hasPosition !== hasPosition || previous.destination[0] !== dest[0] || previous.destination[1] !== dest[1]) {
+      map.current.fitBounds(L.latLngBounds([dest, ...trace]), { padding: [32, 32], maxZoom: 15 });
+      fitted.current = { destination: dest, hasPosition };
+    }
   }, [mission]);
 
   return <>

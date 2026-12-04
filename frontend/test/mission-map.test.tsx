@@ -52,9 +52,14 @@ it('waits for map consent and plots only recorded positions as they arrive', asy
   view.rerender(page({ ...mission, path: [first] }));
   expect(leaflet.methods.latLngBounds).toHaveBeenLastCalledWith([[36.8, 10.2], [36.7, 10.1]]);
   expect(leaflet.methods.polyline).not.toHaveBeenCalled();
-  view.rerender(page({ ...mission, path: [first, position('p2', 36.75, 10.15)] }));
+  const trace = [first, position('p2', 36.75, 10.15)];
+  view.rerender(page({ ...mission, path: trace }));
   expect(leaflet.methods.polyline).toHaveBeenCalledWith([[36.7, 10.1], [36.75, 10.15]], expect.anything());
   expect(leaflet.feature.bindTooltip).toHaveBeenCalledWith('Latest mission position');
+  expect(leaflet.map.fitBounds).toHaveBeenCalledTimes(2);
+  view.rerender(page({ ...mission, path: trace, destination: { ...mission.destination, longitude: 10.3 } }));
+  expect(leaflet.methods.latLngBounds).toHaveBeenLastCalledWith([[36.8, 10.3], [36.7, 10.1], [36.75, 10.15]]);
+  expect(leaflet.map.fitBounds).toHaveBeenCalledTimes(3);
 
   const handleTileError = leaflet.tiles.on.mock.calls.find(([event]) => event === 'tileerror')?.[1];
   expect(handleTileError).toBeTypeOf('function');

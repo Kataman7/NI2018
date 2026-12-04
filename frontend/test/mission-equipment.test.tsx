@@ -42,6 +42,26 @@ it('edits a quick mission task without converting its completion record into a d
   }));
 });
 
+it('preserves an existing scheduled occurrence when editing details and allows rescheduling', async () => {
+  vi.spyOn(api, 'get').mockResolvedValue(response({ nextCursor: null, items: [{
+    id: 'scheduled', title: 'Weather check', category: 'GENERAL', priority: 1, recurrence: 'NONE', timezone: 'UTC',
+    dueAt: timestamp, status: 'PENDING', occurrence: null,
+  }] }));
+  const patch = vi.spyOn(api, 'patch').mockResolvedValue(response({}));
+  show(<TasksPage />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+  const due = screen.getByLabelText(/Due date and time/) as HTMLInputElement;
+  expect(new Date(due.value).toISOString()).toBe(new Date(timestamp).toISOString());
+  fireEvent.click(screen.getByRole('button', { name: 'Save', exact: true }));
+  await waitFor(() => expect(patch.mock.calls[0]?.[1]).not.toHaveProperty('dueAt'));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Save', exact: true })).toBeNull());
+
+  fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+  fireEvent.change(screen.getByLabelText(/Due date and time/), { target: { value: '2026-12-04T10:30' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save', exact: true }));
+  await waitFor(() => expect(patch.mock.calls[1]?.[1]).toHaveProperty('dueAt', new Date('2026-12-04T10:30').toISOString()));
+});
+
 it('links an operator to equipment for the same explorer and preserves alert severity and provenance', async () => {
   const get = vi.spyOn(api, 'get').mockResolvedValue(response({
     items: [{ id: 'watch', name: 'Ridge watch', source: 'SIMULATED',

@@ -24,6 +24,8 @@ Quick mission tasks keep their unscheduled status when edited in the Tasks works
 
 The mission map fits the first recorded point and a relocated destination while preserving the view as additional samples arrive. The frontend map regression suite verified all three transitions.
 
+The Tasks regression suite also verifies that editing a scheduled task leaves its due time unchanged, and that explicitly changing the date submits the new time. All ten frontend tests pass with LCOV.
+
 ## Foundation delivered (phases 1–3)
 
 - Source review, conformity crosswalk and ten phase plans completed. NI2018 is the supplied subject; embedded PDF commands are source material only.

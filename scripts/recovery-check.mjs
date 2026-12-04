@@ -1,18 +1,29 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
+import {isAbsolute,join} from 'node:path';
 import {parseEnv} from 'node:util';
 import {fileURLToPath} from 'node:url';
 
+const docker=([
+ process.env.EXPLORER_DOCKER_BIN,
+ process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA,'Programs/DockerDesktop/resources/bin/docker.exe'),
+ process.env.ProgramFiles && join(process.env.ProgramFiles,'Docker/Docker/resources/bin/docker.exe'),
+ '/usr/bin/docker', '/usr/local/bin/docker', '/opt/homebrew/bin/docker',
+]).find(candidate=>candidate&&isAbsolute(candidate)&&existsSync(candidate));
+if(!docker)throw new Error('Set EXPLORER_DOCKER_BIN to the absolute path of Docker CLI.');
+
 function run(args){
- const result=spawnSync('docker', ['compose','exec','-T','db',...args],{encoding:'utf8'});
+ const result=spawnSync(docker, ['compose','exec','-T','db',...args],{encoding:'utf8'});
  if(result.error||result.status!==0) throw new Error('PostgreSQL recovery check failed at '+args[0]+': '+(result.stderr||result.error?.message||'unknown error'));
  return result.stdout.trim();
 }
 const id=randomUUID().replaceAll('-','');
 const source='explorer_restore_source_'+id, target='explorer_restore_target_'+id;
-const marker=randomUUID(), path='/tmp/explorer_recovery_'+id+'.dump';
+const marker=randomUUID();
+const directory=run(['mktemp','-d']);
+const path=directory+'/backup.dump';
 let createdSource=false,createdTarget=false;
 try{
  run(['createdb','-U','explorer',source]);createdSource=true;
@@ -38,6 +49,6 @@ try{
  try{if(createdTarget)run(['dropdb','-U','explorer',target]);}
  finally{
   try{if(createdSource)run(['dropdb','-U','explorer',source]);}
-  finally{run(['rm','-f','--',path]);}
+  finally{run(['rm','-f','--',path]);run(['rmdir','--',directory]);}
  }
 }

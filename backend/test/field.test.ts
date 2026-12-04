@@ -98,7 +98,13 @@ test('isolated field and emergency workflows',async t=>{
    assert.equal(created.status,201);
    const missionId = created.body.data.id;
    const missionPath = '/api/v1/missions/'+missionId;
-   assert.equal((await api.post(missionPath+'/tasks').set(auth).send({title:'Test radio'})).status,201);
+   const quickTask = await api.post(missionPath+'/tasks').set(auth).send({title:'Test radio'});
+   assert.equal(quickTask.status,201);
+   const taskPath = '/api/v1/tasks/'+quickTask.body.data.id;
+   assert.equal((await api.patch(taskPath).set(auth).send({recurrence:'DAILY'})).status,400);
+   const edit = await api.patch(taskPath).set(auth).send({title:'Check test radio'});
+   assert.equal(edit.status,200);
+   assert.equal(edit.body.data.dueAt,null);
    const device = {id:'mission-watch', explorerId, name:'Test watch', source:'SIMULATED', capabilities:['POSITION','STEPS','STATUS']};
    assert.equal((await api.post('/api/v1/devices').set(auth).send(device)).status,403);
    const adminAuth = {Authorization: token(root)};
@@ -123,7 +129,7 @@ test('isolated field and emergency workflows',async t=>{
    await worker.tick();
    let mission = (await api.get('/api/v1/missions/active').set(auth)).body.data.mission;
    assert.equal(mission.path.length,1);
-   assert.equal(mission.tasks[0].title,'Test radio');
+   assert.equal(mission.tasks[0].title,'Check test radio');
    assert.equal(mission.hydration.stepsTowardReminder,55);
    assert.equal(mission.hydration.pending,true);
    assert.equal(await db.notification.count({where:{userId:owner.user.id,type:'mission.hydration'}}),1);

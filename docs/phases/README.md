@@ -83,3 +83,5 @@ These are outside the baseline and do not count as completed functionality.
 | Provider-calculated routing | Explicit scope, provider terms, route contract and unavailable-provider behavior | Source/age visible, failures tested, no guaranteed safe-route claim |
 
 Automatic consciousness detection, diagnosis, physical sensors and real robot commands remain excluded. Partial vigilance coverage is recorded in the conformity review.
+
+[Phase 11 adds connected missions, device telemetry and Toyota CI.](11/README.md)

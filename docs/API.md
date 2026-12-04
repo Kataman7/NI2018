@@ -63,3 +63,7 @@ See [phase decisions](PHASE_4_5_DECISIONS.md) for policies and provider links.
 - Admin routes expose paged account, assignment and audit records. A socket assignment change clears visible selected details and refetches authorized server state. Browser alerts use generic account notification text when opted in.
 
 See [OpenAPI](openapi.json) for exact payloads and [operations rules](OPERATIONS_RULES.md) for scheduled behavior.
+
+## Device telemetry and active missions
+
+Use the generated OpenAPI contract for `GET /devices`, administrative `POST /devices` and `PATCH /devices/:id`, and `GET /missions/active`. Explorers can start a mission with `POST /missions`, add a task with `POST /missions/:id/tasks`, log drinking with `POST /missions/:id/drank`, and end the mission with `PATCH /missions/:id/end`. The optional explorer scope uses the existing staff assignment and audit checks. See [telemetry delivery](TELEMETRY.md) for broker topics and versioning.

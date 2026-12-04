@@ -21,8 +21,11 @@ def write_private(path, content):
 
 
 def extension_dir():
+    ROOT.mkdir(mode=0o700, exist_ok=True)
+    ROOT.chmod(0o700)
     extensions = ROOT / "extensions"
     extensions.mkdir(parents=True, exist_ok=True)
+    extensions.chmod(0o755)
     matches = list(extensions.glob(f"*/hivemq-file-rbac-extension-{VERSION}.jar"))
     if not matches:
         url = f"https://github.com/hivemq/hivemq-file-rbac-extension/releases/download/{VERSION}/hivemq-file-rbac-extension-{VERSION}.zip"
@@ -39,6 +42,9 @@ def extension_dir():
         matches = list(extensions.glob(f"*/hivemq-file-rbac-extension-{VERSION}.jar"))
     if len(matches) != 1:
         raise SystemExit("Expected a single HiveMQ File RBAC extension.")
+    matches[0].parent.chmod(0o755)
+    matches[0].chmod(0o644)
+    matches[0].with_name("hivemq-extension.xml").chmod(0o644)
     return matches[0].parent
 
 
@@ -99,12 +105,16 @@ def main():
 
     conf = extension / "conf"
     conf.mkdir(exist_ok=True)
+    conf.chmod(0o755)
     config = ET.Element("extension-configuration")
     ET.SubElement(config, "credentials-reload-interval").text = "60"
     ET.SubElement(config, "password-type").text = "PLAIN"
     for filename, content in (("config.xml", config), ("credentials.xml", rbac)):
         ET.indent(content)
-        write_private(conf / filename, ET.tostring(content, encoding="unicode"))
+        path = conf / filename
+        write_private(path, ET.tostring(content, encoding="unicode"))
+        # The broker reads the mounted files as UID 10000. ROOT stays private on the host.
+        path.chmod(0o644)
     print("HiveMQ extension and scoped local identities prepared in .hivemq.")
 
 

@@ -66,6 +66,9 @@ jobs:
       - name: Verify MQTT and mission smoke flow
         working-directory: backend
         run: node --env-file=.env test/mqtt-smoke.mjs
+      - name: Report failed broker startup
+        if: failure()
+        run: docker compose --profile iot logs --tail=45 hivemq
       - name: Verify frontend
         run: |
           pnpm --dir frontend lint

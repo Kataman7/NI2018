@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { MissionPanel } from '@/features/mission/mission-panel';
 import EquipmentPage from '@/features/mission/equipment-page';
+import { DeviceAlerts } from '@/features/mission/device-status';
 import { useSession } from '@/services/session';
 import { api } from '@/services/api';
 
@@ -22,6 +23,32 @@ function show(children: ReactNode) {
 
 beforeEach(() => useSession.setState({ user: owner, token: 'test-token' }));
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+it('links an operator to equipment for the same explorer and preserves alert severity and provenance', async () => {
+  const get = vi.spyOn(api, 'get').mockResolvedValue(response({
+    items: [{ id: 'watch', name: 'Ridge watch', source: 'SIMULATED',
+      alerts: [{ signal: 'fuelPercent', label: 'Low fuel', severity: 'CRITICAL' }] }],
+    nextCursor: 'next-device',
+  }));
+  show(<DeviceAlerts explorerId="assigned-explorer" />);
+  const list = await screen.findByRole('list');
+  expect(within(list).getByText('Low fuel · Ridge watch')).toBeTruthy();
+  expect(within(list).getByText('CRITICAL')).toBeTruthy();
+  expect(within(list).getByText('SIMULATED')).toBeTruthy();
+  expect(screen.getByText('More devices are listed in Equipment.')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'View equipment' }).getAttribute('href')).toBe('/equipment?explorerId=assigned-explorer');
+  expect(get).toHaveBeenCalledWith('/devices?explorerId=assigned-explorer');
+});
+
+it.each([
+  { items: [], description: 'No devices assigned.' },
+  { items: [{ id: 'watch', alerts: [] }], description: 'No open device alerts.' },
+])('distinguishes an empty registry from a device without alerts', async ({ items, description }) => {
+  const get = vi.spyOn(api, 'get').mockResolvedValue(response({ items, nextCursor: null }));
+  show(<DeviceAlerts />);
+  expect(await screen.findByText(description)).toBeTruthy();
+  expect(get).toHaveBeenCalledWith('/devices');
+});
 
 it('starts with a saved destination and one short mission form', async () => {
   const get = vi.spyOn(api, 'get').mockImplementation(async (path) => {

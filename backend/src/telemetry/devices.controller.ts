@@ -35,10 +35,13 @@ export class DevicesController {
       readings: readings.flatMap(reading => {
         if (!reading) return [];
         const fresh = +now - +reading.observedAt < freshnessMs;
-        const signals = assessReading(reading.kind, reading.payload, device.source, fresh && device.enabled);
+        const signals = assessReading(reading.kind, reading.payload, device.source, true);
         return [{ kind: reading.kind, observedAt: reading.observedAt, data: reading.payload,
           freshness: fresh ? 'FRESH' : 'STALE',
-          signals: signals.map(({ signal, label, severity }) => ({ signal, label, severity })),
+          signals: signals.map(({ signal, label, severity }) => ({
+            signal, label, lastObservedSeverity: severity,
+            severity: fresh && device.enabled ? severity : 'UNKNOWN',
+          })),
         }];
       }),
     };

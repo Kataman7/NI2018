@@ -22,12 +22,15 @@ const labels: Record<string, [string, string]> = {
 };
 const selectClass = 'h-10 min-w-0 rounded-md border border-input bg-background px-3 text-sm';
 
-function ReadingDetails({ reading }: { reading: Reading }) {
+function ReadingDetails({ reading, enabled, source }: { reading: Reading; enabled: boolean; source: string }) {
+  const historical = reading.freshness === 'STALE' || !enabled;
   return <section className="grid min-w-0 gap-2 rounded-md border p-3">
     <div className="flex flex-wrap items-center gap-2"><strong>{readingNames[reading.kind]}</strong>
       {reading.freshness === 'STALE' && <StatusBadge status="STALE" />}
     </div>
     <time className="text-xs text-muted-foreground" dateTime={reading.observedAt}>{dated(reading.observedAt)}</time>
+    {historical && reading.signals.some(signal => signal.lastObservedSeverity !== 'UNKNOWN') &&
+      <p className="text-xs text-muted-foreground">Severity at the last reading</p>}
     <dl className="grid gap-2">{Object.entries(labels).map(([key, [label, unit]]) => {
       const value: unknown = reading.data[key];
       const signal = reading.signals.find(item => item.signal === key);
@@ -35,9 +38,15 @@ function ReadingDetails({ reading }: { reading: Reading }) {
       const display = typeof value === 'boolean' ? value ? 'Yes' : 'No'
         : typeof value === 'number' ? value.toLocaleString(undefined, { maximumFractionDigits: 5 }) + unit
         : typeof value === 'string' ? value.replaceAll('_', ' ') : 'Unavailable';
+      const severity = historical ? signal?.lastObservedSeverity : signal?.severity;
+      const assessed = severity && severity !== 'UNKNOWN';
       return <div key={key} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <dt className="text-muted-foreground">{label}</dt>
-        <dd className="flex flex-wrap items-center gap-2">{display}{signal && <StatusBadge status={signal.severity} />}</dd>
+        <dd className="flex flex-wrap items-center gap-2">{display}
+          {assessed && <StatusBadge status={severity} />}
+          {signal && value !== undefined && !assessed && reading.kind === 'HEALTH' && source === 'EXTERNAL' &&
+            <span className="text-xs text-muted-foreground">No threshold configured</span>}
+        </dd>
       </div>;
     })}</dl>
   </section>;
@@ -63,7 +72,7 @@ function DeviceRow({ device, admin, owner }: { device: Device; admin: boolean; o
     <p className="text-sm text-muted-foreground">{device.lastSeenAt ? 'Last received ' + dated(device.lastSeenAt) : 'Awaiting the first reading.'}</p>
     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{device.capabilities.map(kind => {
       const reading = device.readings.find(item => item.kind === kind);
-      return reading ? <ReadingDetails key={kind} reading={reading} /> :
+      return reading ? <ReadingDetails key={kind} reading={reading} enabled={device.enabled} source={device.source} /> :
         <div key={kind} className="flex items-center gap-2 rounded-md border p-3 text-sm">{readingNames[kind]} <StatusBadge status="UNKNOWN" /></div>;
     })}</div>
   </article>;

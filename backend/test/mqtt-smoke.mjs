@@ -150,6 +150,16 @@ try {
   await worker.tick();
   const recovered = (await api.get('/api/v1/devices').set(explorer.auth)).body.data.items[0].alerts;
   assert.ok(!recovered.some(item => item.signal === 'heartRateBpm' || item.signal === 'connectivity'));
+  const latestStatus = await db.telemetryEvent.findFirstOrThrow({
+    where: { deviceId: device.id, kind: 'STATUS' }, orderBy: { observedAt: 'desc' },
+  });
+  await db.telemetryEvent.updateMany({ where: { deviceId: device.id, kind: 'STATUS' }, data: { observedAt: new Date(Date.now() - 190_000) } });
+  await db.telemetryEvent.update({ where: { id: latestStatus.id }, data: { observedAt: new Date(Date.now() - 180_000) } });
+  const stale = (await api.get('/api/v1/devices').set(explorer.auth)).body.data.items[0].readings.find(item => item.kind === 'STATUS');
+  assert.equal(stale.freshness, 'STALE');
+  const fuel = stale.signals.find(item => item.signal === 'fuelPercent');
+  assert.equal(fuel.severity, 'UNKNOWN');
+  assert.equal(fuel.lastObservedSeverity, 'CRITICAL');
   assert.equal((await api.patch(missionUrl + '/end').set(explorer.auth)).status, 200);
   console.log('HiveMQ smoke passed: broker ACL, replay receipts, mission route and tasks, scoped alert episodes, recovery, and hydration.');
 } finally {

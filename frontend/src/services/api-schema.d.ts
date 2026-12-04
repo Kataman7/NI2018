@@ -1772,6 +1772,8 @@ export interface components {
             label: string;
             /** @enum {string} */
             severity: "UNKNOWN" | "NORMAL" | "WARNING" | "DANGER" | "CRITICAL";
+            /** @enum {string} */
+            lastObservedSeverity: "UNKNOWN" | "NORMAL" | "WARNING" | "DANGER" | "CRITICAL";
         };
         ReadingView: {
             /** @enum {string} */

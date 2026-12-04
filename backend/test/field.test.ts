@@ -86,6 +86,62 @@ test('isolated field and emergency workflows',async t=>{
    const risk=(await api.get('/api/v1/risk/current').set('Authorization',token(a))).body.data;
    assert.equal(risk.inputReferences.healthId,latest?.id);
   });
+  await t.test('mission telemetry classifies stale history separately and deduplicates water and equipment alerts', async () => {
+   const owner = await signup('mission@field.invalid');
+   const explorerId = owner.user.explorerId;
+   const auth = {Authorization: token(owner)};
+   const destination = await api.post('/api/v1/destinations').set(auth)
+    .send({name:'Test shelter',kind:'CAMP',order:0,source:'MANUAL',latitude:40,longitude:10});
+   assert.equal(destination.status,201);
+   const created = await api.post('/api/v1/missions').set(auth)
+    .send({name:'Water circuit',destinationId:destination.body.data.id});
+   assert.equal(created.status,201);
+   const missionId = created.body.data.id;
+   const missionPath = '/api/v1/missions/'+missionId;
+   assert.equal((await api.post(missionPath+'/tasks').set(auth).send({title:'Test radio'})).status,201);
+   const device = {id:'mission-watch', explorerId, name:'Test watch', source:'SIMULATED', capabilities:['POSITION','STEPS','STATUS']};
+   assert.equal((await api.post('/api/v1/devices').set(auth).send(device)).status,403);
+   const adminAuth = {Authorization: token(root)};
+   assert.equal((await api.post('/api/v1/devices').set(adminAuth).send(device)).status,201);
+   assert.equal((await api.post('/api/v1/devices').set(adminAuth).send(device)).status,409);
+   const {TelemetryService} = await import('../dist/telemetry/telemetry.service.js');
+   const {FieldAlertsService} = await import('../dist/telemetry/field-alerts.service.js');
+   const telemetry = app!.get(TelemetryService), worker = app!.get(FieldAlertsService);
+   const baseline = Date.now()-40_000;
+   await db.mission.update({where:{id:missionId},data:{startedAt:new Date(baseline-46*60_000)}});
+   const position = {version:1,deviceId:device.id,eventId:randomUUID(),observedAt:new Date(baseline).toISOString(),kind:'POSITION',data:{latitude:40,longitude:9.9}} as const;
+   assert.equal((await telemetry.ingest(position,new Date(baseline))).status,'accepted');
+   assert.equal((await telemetry.ingest(position,new Date(baseline))).status,'accepted');
+   assert.equal((await telemetry.ingest({...position,data:{latitude:40,longitude:9.8}},new Date(baseline))).reason,'EVENT_CONFLICT');
+   for (const [offset, cumulativeSteps] of [[1, 10], [2, 60], [3, 0], [4, 5]]) {
+    const observedAt = new Date(baseline + offset*1000);
+    await telemetry.ingest({version:1,deviceId:device.id,eventId:randomUUID(),observedAt:observedAt.toISOString(),kind:'STEPS',data:{cumulativeSteps}}, observedAt);
+   }
+   const warnedAt = new Date(baseline+6000);
+   await telemetry.ingest({version:1,deviceId:device.id,eventId:randomUUID(),observedAt:warnedAt.toISOString(),kind:'STATUS',data:{fuelPercent:8}},warnedAt);
+   await worker.tick();
+   await worker.tick();
+   let mission = (await api.get('/api/v1/missions/active').set(auth)).body.data.mission;
+   assert.equal(mission.path.length,1);
+   assert.equal(mission.tasks[0].title,'Test radio');
+   assert.equal(mission.hydration.stepsTowardReminder,55);
+   assert.equal(mission.hydration.pending,true);
+   assert.equal(await db.notification.count({where:{userId:owner.user.id,type:'mission.hydration'}}),1);
+   const readDevices = async () => (await api.get('/api/v1/devices').set(auth)).body.data.items;
+   assert.equal((await readDevices())[0].alerts[0].severity,'CRITICAL');
+   await db.telemetryEvent.updateMany({where:{deviceId:device.id,kind:'STATUS'},data:{observedAt:new Date(baseline-180_000)}});
+   const sensor = (await readDevices())[0].readings.find((r:{kind:string})=>r.kind==='STATUS');
+   assert.equal(sensor.freshness,'STALE');
+   assert.equal(sensor.signals.find((s:{signal:string})=>s.signal==='fuelPercent').lastObservedSeverity,'CRITICAL');
+   assert.equal((await api.post(missionPath+'/drank').set(auth)).status,200);
+   mission = (await api.get('/api/v1/missions/active').set(auth)).body.data.mission;
+   assert.equal(mission.hydration.pending,false);
+   assert.equal(mission.hydration.stepsTowardReminder,0);
+   assert.equal((await api.patch('/api/v1/devices/'+device.id).set(adminAuth).send({enabled:false})).status,200);
+   assert.deepEqual((await readDevices())[0].alerts,[]);
+   assert.equal((await api.patch(missionPath+'/end').set(auth)).status,200);
+  });
+
   await t.test('SOS persistence, retries, scoped transitions and scheduled escalation',async()=>{
    const payload={key:randomUUID(),message:'SIMULATED no GPS'};
    const submit=(u:typeof a,body:typeof payload)=>api.post('/api/v1/emergencies').set('Authorization',token(u)).send(body);

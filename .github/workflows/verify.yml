@@ -31,12 +31,7 @@ jobs:
       - name: Start isolated PostgreSQL
         shell: bash
         run: |
-          set -eu
-          db_password="$(openssl rand -hex 24)"
-          jwt_secret="$(openssl rand -hex 32)"
-          printf '::add-mask::%s\n' "$db_password" "$jwt_secret"
-          printf 'POSTGRES_PASSWORD=%s\n' "$db_password" > .env
-          printf 'NODE_ENV=test\nDATABASE_URL=postgresql://explorer:%s@127.0.0.1:5432/explorer_assist\nJWT_ACCESS_SECRET=%s\nFRONTEND_URL=http://localhost:5173\n' "$db_password" "$jwt_secret" > backend/.env
+          node backend/scripts/ci-prepare.mjs
           docker compose config --quiet
           docker compose up -d --wait db
       - name: Start authenticated HiveMQ
@@ -48,10 +43,10 @@ jobs:
         run: |
           pnpm --dir backend install --frozen-lockfile
           pnpm --dir frontend install --frozen-lockfile
-      - name: Audit production dependencies
+      - name: Audit dependencies
         run: |
-          pnpm --dir backend audit --prod --audit-level high
-          pnpm --dir frontend audit --prod --audit-level high
+          pnpm --dir backend audit --audit-level high
+          pnpm --dir frontend audit --audit-level high
       - name: Verify backend
         run: |
           pnpm --dir backend db:generate
@@ -61,7 +56,7 @@ jobs:
           pnpm --dir backend build
           pnpm --dir backend test
           pnpm --dir backend test:coverage
-          sed 's|^SF:src/|SF:backend/src/|' backend/coverage/lcov.info > backend/coverage/sonar-lcov.info
+          sed -E 's#^SF:(src/|scripts/)#SF:backend/\1#' backend/coverage/lcov.info > backend/coverage/sonar-lcov.info
           grep -q '^SF:backend/src/' backend/coverage/sonar-lcov.info
       - name: Verify MQTT and mission smoke flow
         working-directory: backend
@@ -74,6 +69,7 @@ jobs:
           pnpm --dir frontend lint
           pnpm --dir frontend typecheck
           pnpm --dir frontend build
+          pnpm --dir frontend test -- --coverage --coverage.reporter=lcov --coverage.reportsDirectory=coverage/ci
       - name: Verify generated API contracts
         run: |
           pnpm --dir backend openapi
